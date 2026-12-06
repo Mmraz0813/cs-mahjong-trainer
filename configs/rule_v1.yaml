@@ -1,0 +1,62 @@
+# 长沙麻将规则配置文件 (v1.0 正式锁定版)
+# 对应文档: changsha_mahjong_rule_spec.md
+
+rule_version: "1.0"
+
+# 1. 基础牌具与定庄
+total_tiles: 108
+dealer_keeps_on_draw: true
+
+# 2. 起手胡与中途四喜
+qishou_dasixi: true
+qishou_banbanhu: true
+qishou_queyise: true
+qishou_liuliushun: true
+qishou_jiejiegao: false
+qishou_santong: false
+zhongtu_sixi: true
+zhongtu_liuliushun: false
+qishou_base_score: 1
+qishou_dice_count: 2
+auto_claim_qishou: true
+
+# 3. 行牌动作与优先级
+allow_tongpao: true
+guoshou_hu_enabled: true
+allow_guoshou_peng: true
+allow_chi_discard_same: true
+
+# 4. 补张与开杠
+forbid_bu_on_last_tile: true
+bu_zimo_is_dahu: false
+bu_qiang_is_dahu: false
+kong_requires_tenpai: true
+kong_locks_hand: true
+kong_must_continue_all: true
+kong_chain_no_upgrade: true
+kong_use_physical_stack_dice: true
+kong_qiang_is_dahu: true
+
+# 5. 牌型与叠加
+xiaohu_base_score: 1
+dahu_base_score: 4
+dahu_stacking_mode: "linear"
+an_kong_breaks_quanqiuren: true
+quanqiuren_requires_258: false
+tianhu_dihu_enabled: false
+
+# 6. 海底规则
+haidi_requires_tenpai: true
+haidi_tile_as_all_niao: true
+
+# 7. 计分、扎鸟、飘分、封顶
+niao_count: 2
+niao_hit_rule: "directional"
+niao_tongpao_anchor: "discarder"
+niao_calc_mode: "exponential"
+piao_enabled: false
+piao_choices: [0, 1, 2, 3]
+max_score_cap: 32
+
+# 8. AI 训练辅助开关
+expected_niao_reward: false

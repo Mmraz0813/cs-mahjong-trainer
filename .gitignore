@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.nbc
+*.nbi
+.pytest_cache/
+*.pt
+*.onnx
+*.npz
+.DS_Store
