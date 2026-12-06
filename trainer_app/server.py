@@ -83,7 +83,7 @@ NEURAL_ROSTER, COACH, DRILL_GEN, WHITEBOX_BOTS = _init_ai_ecosystem()
 
 
 class GameSession:
-    """In-memory live sparring table session with Undo history & review log."""
+    """In-memory live sparring table session with Undo history, review log & step-by-step playback frames."""
 
     def __init__(
         self,
@@ -108,7 +108,10 @@ class GameSession:
         self.undo_stack: List[Dict[str, Any]] = []
         self.last_eval: Optional[Dict[str, Any]] = None
         self.event_cursor: int = 0
+        self.pending_frames: List[Dict[str, Any]] = []
 
+        # Record any opening-hand (起手胡) events as initial dramatic playback frames
+        self._capture_new_events_as_frames()
         self.advance_ai_turns()
 
     def _select_ai_action(self, seat: int) -> int:
@@ -119,12 +122,116 @@ class GameSession:
             return WHITEBOX_BOTS[tier].select_action(self.env, seat)
         return WHITEBOX_BOTS["wb_ev"].select_action(self.env, seat)
 
+    def _lightweight_board_snapshot(self) -> Dict[str, Any]:
+        """Compact 4-seat board snapshot for smooth step-by-step frontend playback."""
+        env = self.env
+        seat_names = {0: "你（南）", 1: "下家（东）", 2: "对家（北）", 3: "上家（西）"}
+        players_snap = []
+        for s in range(4):
+            ps = env.players[s]
+            reveal = (s == self.human_seat) or env.done
+            players_snap.append({
+                "seat": s,
+                "name": seat_names[s],
+                "is_dealer": s == env.dealer,
+                "is_active": (not env.done) and (env.active_agent == s),
+                "hand_count": int(ps.hand.sum()),
+                "hand_tiles": counts_to_tiles(ps.hand) if reveal else [],
+                "melds": [
+                    {
+                        "type": m.meld_type.name,
+                        "tiles": list(m.tiles) if (not m.is_concealed or reveal) else [-1, -1, -1, -1],
+                        "concealed": m.is_concealed,
+                    }
+                    for m in ps.melds
+                ],
+                "discards": list(ps.discards),
+                "qishou_hits": list(ps.qishou_hits),
+                "revealed_tiles": counts_to_tiles(ps.revealed_tiles),
+                "is_kong_locked": ps.is_kong_locked,
+                "kong_count": ps.kong_count,
+                "round_score": round(float(ps.round_score), 1),
+            })
+        return {
+            "wall_remaining": env.wall.remaining,
+            "wall_stacks": env.wall.num_stacks,
+            "wall_stack_sizes": [len(st) for st in env.wall.stacks_snapshot()],
+            "phase": env.phase.name,
+            "active_agent": env.active_agent,
+            "players": players_snap,
+        }
+
+    def _capture_new_events_as_frames(self) -> None:
+        """Convert newly emitted engine events into playable frontend animation frames."""
+        new_events = self.env.event_log[self.event_cursor :]
+        self.event_cursor = len(self.env.event_log)
+        for evt in new_events:
+            etype = evt.get("type", "")
+            if etype == "draw":
+                # Draws are implicit right before discard; skip extra frame unless needed
+                continue
+            callout = None
+            callout_kind = "normal"
+            actor_seat = evt.get("seat", -1)
+            tile = evt.get("tile")
+
+            if etype == "qishou_hu":
+                callout = evt.get("name", "起手胡")
+                callout_kind = "gold"
+            elif etype == "zhongtu_sixi":
+                callout = "中途四喜"
+                callout_kind = "gold"
+            elif etype == "peng":
+                callout = "碰!"
+                callout_kind = "meld"
+            elif etype == "chi":
+                callout = "吃!"
+                callout_kind = "meld"
+            elif etype in ("bu_an", "bu_ming", "bu_huitou"):
+                callout = "补张!"
+                callout_kind = "meld"
+            elif etype in ("kong_an", "kong_ming", "kong_huitou", "chain_kong_an", "chain_kong_huitou"):
+                callout = "开杠!"
+                callout_kind = "kong"
+            elif etype == "kong_flip":
+                callout = "开杠翻牌"
+                callout_kind = "kong"
+            elif etype == "haidi_take":
+                callout = "海底捞!"
+                callout_kind = "gold"
+            elif etype == "hu":
+                ws = evt.get("winners", [])
+                actor_seat = ws[0] if ws else -1
+                callout = "胡!" if len(ws) <= 1 else "一炮多响!"
+                callout_kind = "hu"
+            elif etype == "draw_game":
+                callout = "荒庄"
+                callout_kind = "normal"
+
+            self.pending_frames.append({
+                "event_type": etype,
+                "seat": actor_seat,
+                "tile": tile,
+                "flipped": list(evt.get("flipped", [])) if etype == "kong_flip" else [],
+                "dice": list(evt.get("dice", [])) if "dice" in evt else [],
+                "callout": callout,
+                "callout_kind": callout_kind,
+                "log_text": _format_event_cn(evt),
+                "snapshot": self._lightweight_board_snapshot(),
+            })
+
+    def pop_pending_frames(self) -> List[Dict[str, Any]]:
+        frames = list(self.pending_frames)
+        self.pending_frames = []
+        return frames
+
     def advance_ai_turns(self) -> None:
-        """Step AI seats until it is the human player's decision turn or round ends."""
+        """Step AI seats one-by-one, capturing each meaningful action as a playback frame."""
         guard = 0
         while not self.env.done and self.env.active_agent != self.human_seat and guard < 400:
             act = self._select_ai_action(self.env.active_agent)
             self.env.step(act)
+            self._capture_new_events_as_frames()
             guard += 1
 
     def push_undo_snapshot(self) -> None:
@@ -145,6 +252,7 @@ class GameSession:
         self.turn_records = snap["turn_records"]
         self.last_eval = snap["last_eval"]
         self.event_cursor = snap["event_cursor"]
+        self.pending_frames = []
         return True
 
 
@@ -277,6 +385,8 @@ def _serialize_session(sess: GameSession, include_hint: bool = False) -> Dict[st
         "phase": env.phase.name,
         "done": env.done,
         "wall_remaining": env.wall.remaining,
+        "wall_stacks": env.wall.num_stacks,
+        "wall_stack_sizes": [len(st) for st in env.wall.stacks_snapshot()],
         "turn_count": env.turn_count,
         "last_drawn_tile": env.last_drawn_tile if (env.active_agent == sess.human_seat and env.phase == Phase.TURN_ACTION) else None,
         "offered_tiles": offered_tiles,
@@ -294,6 +404,7 @@ def _serialize_session(sess: GameSession, include_hint: bool = False) -> Dict[st
         "telemetry": telemetry,
         "last_eval": sess.last_eval,
         "recent_logs": recent_logs[-12:],
+        "timeline_frames": sess.pop_pending_frames(),
         "win_summary": win_summary,
     }
 
@@ -419,6 +530,7 @@ def api_game_action(req: ActionReq):
         sess.last_eval = asdict(ev_obj)
 
     sess.env.step(req.action)
+    sess._capture_new_events_as_frames()
     sess.advance_ai_turns()
 
     return {

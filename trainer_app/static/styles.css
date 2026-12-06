@@ -1,45 +1,40 @@
 /* ==========================================================================
-   《长沙麻将训练器》— 玉翠紫檀牌室风格样式系统 (Vanilla CSS)
+   《长沙麻将训练器》— AAA 沉浸式玉翠雀楼 3D 牌桌样式系统
    ========================================================================== */
 
 :root {
-  /* Table & Salon Surfaces */
-  --bg-salon: #141917;
-  --rail-dark: #23140e;
-  --rail-warm: #3a2217;
-  --brass-gold: #c9a25e;
-  --brass-soft: rgba(201, 162, 94, 0.32);
+  --bg-obsidian: #0a120f;
+  --rail-mahogany-top: #4b2818;
+  --rail-mahogany-mid: #31190e;
+  --rail-mahogany-dark: #190c06;
 
-  --felt-center: #124a39;
-  --felt-mid: #0d3a2c;
-  --felt-edge: #07231b;
+  --gold-bright: #f2cf7e;
+  --gold-mid: #c89f52;
+  --gold-dim: rgba(210, 172, 96, 0.28);
 
-  /* Warm Parchment Coach Panel */
-  --parchment-bg: #f6f1e7;
-  --parchment-card: #ffffff;
-  --parchment-muted: #ebe3d3;
-  --ink-primary: #1c2420;
-  --ink-secondary: #536058;
-  --ink-border: #dcd2bf;
+  /* Unified Dark Jade Lacquer HUD (replaces clashing white office panel!) */
+  --hud-bg: rgba(11, 25, 20, 0.94);
+  --hud-card: rgba(18, 39, 32, 0.86);
+  --hud-card-elev: rgba(25, 52, 43, 0.92);
+  --hud-border: rgba(206, 168, 92, 0.24);
+  --hud-text: #f3ecdc;
+  --hud-muted: #9db6aa;
 
-  /* Tile Ivory & Jade */
-  --tile-face: #fbf7ee;
-  --tile-edge: #e3dac7;
-  --tile-jade: #1b6a4c;
-  --tile-jade-deep: #114732;
+  /* 3D Porcelain & Emerald Jade Tile Materials */
+  --porcelain-top: #fffef9;
+  --porcelain-mid: #f7f1e3;
+  --porcelain-bot: #dfd5be;
+  --jade-top: #269169;
+  --jade-mid: #166a4b;
+  --jade-deep: #0b3c29;
 
-  /* Traffic-Light Semantic Accents */
-  --grade-green: #167a4f;
-  --grade-green-bg: #e5f5ec;
-  --grade-yellow: #b4690e;
-  --grade-yellow-bg: #fef3dc;
-  --grade-red: #b82925;
-  --grade-red-bg: #fde8e7;
-
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --shadow-tile: 0 4px 8px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  /* Semantic Badges */
+  --green-accent: #34d399;
+  --green-bg: rgba(16, 128, 82, 0.28);
+  --yellow-accent: #fbbf24;
+  --yellow-bg: rgba(180, 105, 14, 0.28);
+  --red-accent: #f87171;
+  --red-bg: rgba(184, 41, 37, 0.34);
 }
 
 *, *::before, *::after {
@@ -50,64 +45,73 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: var(--bg-salon);
-  color: var(--ink-primary);
+  background: var(--bg-obsidian);
+  color: var(--hud-text);
   font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+.view-hidden {
+  display: none !important;
 }
 
 /* ==========================================================================
-   Top Salon Header
+   Top Lacquer Game Bar
    ========================================================================== */
 
 .top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 10px 22px;
-  background: linear-gradient(180deg, #271610 0%, #1b0f0a 100%);
-  border-bottom: 1px solid var(--brass-soft);
-  color: #f4ecdc;
-  min-height: 58px;
+  gap: 14px;
+  padding: 8px 18px;
+  height: 54px;
+  background: linear-gradient(180deg, #2b160d 0%, #170b06 100%);
+  border-bottom: 1px solid var(--gold-dim);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  position: relative;
+  z-index: 20;
 }
 
 .brand {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: 10px;
 }
 
 .brand h1 {
   margin: 0;
   font-family: "Noto Serif SC", "Songti SC", serif;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #f7eedb;
+  letter-spacing: 0.1em;
+  color: var(--gold-bright);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
 }
 
 .brand-sub {
-  font-size: 0.78rem;
-  color: var(--brass-gold);
+  font-size: 0.74rem;
+  color: #bfa980;
   letter-spacing: 0.04em;
 }
 
 .mode-tabs {
   display: flex;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--gold-dim);
   padding: 3px;
   border-radius: 10px;
-  gap: 4px;
+  gap: 3px;
 }
 
 .mode-tab {
   border: none;
   background: transparent;
-  color: #cfc5b3;
-  padding: 7px 16px;
-  border-radius: 8px;
-  font-size: 0.88rem;
+  color: #c8bfa9;
+  padding: 6px 15px;
+  border-radius: 7px;
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.18s ease;
@@ -118,54 +122,59 @@ html, body {
 }
 
 .mode-tab.active {
-  background: linear-gradient(180deg, #1d6b4d 0%, #134c36 100%);
-  color: #fdf8ec;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(180deg, #21815c 0%, #12523a 100%);
+  color: #fff8e6;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .top-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .tier-select {
-  background: #2f1e16;
-  color: #f6eedf;
-  border: 1px solid var(--brass-soft);
+  background: #23140d;
+  color: #f6ecd7;
+  border: 1px solid var(--gold-dim);
   border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 0.84rem;
+  padding: 5px 10px;
+  font-size: 0.82rem;
   cursor: pointer;
 }
 
 .toggle-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.82rem;
-  color: #e7decb;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: #e6dcc7;
   cursor: pointer;
   user-select: none;
-  padding: 5px 10px;
+  padding: 5px 9px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .toggle-chip input {
-  accent-color: #26996c;
+  accent-color: #29a877;
   cursor: pointer;
 }
 
 .btn {
   border: none;
   border-radius: 8px;
-  padding: 7px 14px;
-  font-size: 0.85rem;
+  padding: 6px 13px;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.12s ease, background 0.16s ease, opacity 0.16s ease;
+  transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.1);
 }
 
 .btn:active:not(:disabled) {
@@ -173,68 +182,50 @@ html, body {
 }
 
 .btn:disabled {
-  opacity: 0.42;
+  opacity: 0.38;
   cursor: not-allowed;
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, #1f7b58 0%, #14593f 100%);
-  color: #fbf7ee;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #258d66 0%, #18694b 100%);
+  background: linear-gradient(180deg, #249268 0%, #146144 100%);
+  color: #fff9eb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .btn-gold {
-  background: linear-gradient(180deg, #d7b16a 0%, #b5893e 100%);
-  color: #1f130a;
-}
-
-.btn-gold:hover:not(:disabled) {
-  background: linear-gradient(180deg, #e2be79 0%, #c39749 100%);
+  background: linear-gradient(180deg, #ecc97b 0%, #bd8e39 100%);
+  color: #1c1005;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.1);
-  color: #f4ecdc;
-}
-
-.btn-ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.17);
-}
-
-.btn-danger {
-  background: #b82925;
-  color: #fff;
+  background: rgba(255, 255, 255, 0.09);
+  color: #efe7d6;
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 /* ==========================================================================
-   Main Workspace Grid
+   Main Full-Bleed Workspace (Table + Sleek Lacquer Coach Drawer)
    ========================================================================== */
 
 .workspace {
   display: grid;
-  grid-template-columns: 1fr 390px;
-  height: calc(100vh - 58px);
+  grid-template-columns: 1fr 356px;
+  height: calc(100vh - 54px);
   overflow: hidden;
-}
-
-.view-hidden {
-  display: none !important;
 }
 
 /* ==========================================================================
-   Left: Jade & Rosewood Mahjong Table
+   3D Luxury Jade Mahjong Salon Table
    ========================================================================== */
 
 .table-stage {
-  padding: 14px;
-  background: radial-gradient(circle at 50% 40%, #241711 0%, #110c09 100%);
+  padding: 12px;
+  background: radial-gradient(circle at 50% 45%, #23140d 0%, #090d0b 100%);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  perspective: 1400px;
 }
 
 .mahjong-table {
@@ -242,47 +233,66 @@ html, body {
   position: relative;
   border-radius: 22px;
   background:
-    radial-gradient(ellipse at 50% 48%, var(--felt-center) 0%, var(--felt-mid) 58%, var(--felt-edge) 100%);
-  border: 9px solid var(--rail-warm);
+    radial-gradient(ellipse at 50% 44%, rgba(28, 108, 82, 0.24) 0%, rgba(4, 20, 15, 0.48) 100%),
+    url("/static/assets/table_felt.jpg") center / cover no-repeat;
+  border: 11px solid var(--rail-mahogany-mid);
   box-shadow:
-    inset 0 0 0 1px var(--brass-soft),
-    inset 0 0 60px rgba(0, 0, 0, 0.55),
-    0 18px 40px rgba(0, 0, 0, 0.55);
+    inset 0 0 0 2px rgba(218, 179, 102, 0.38),
+    inset 0 0 70px rgba(0, 0, 0, 0.62),
+    0 20px 50px rgba(0, 0, 0, 0.65);
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  grid-template-columns: 150px 1fr 150px;
-  padding: 12px 16px 14px;
-  gap: 8px;
+  grid-template-rows: 84px 1fr 164px;
+  grid-template-columns: 118px 1fr 118px;
+  padding: 10px 14px 10px;
+  gap: 4px;
   overflow: hidden;
 }
 
-/* Seat Containers */
+/* ---------- Seat Containers & Authentic 3D Racks ---------- */
+
 .seat-north {
   grid-column: 1 / 4;
   grid-row: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  justify-content: flex-start;
+  gap: 5px;
+  z-index: 4;
+}
+
+.north-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .seat-west {
   grid-column: 1;
   grid-row: 2;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
   gap: 6px;
+  z-index: 4;
 }
 
 .seat-east {
   grid-column: 3;
   grid-row: 2;
   display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  z-index: 4;
+}
+
+.side-stack-col {
+  display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: flex-end;
+  align-items: center;
   gap: 6px;
 }
 
@@ -292,126 +302,264 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding-top: 6px;
+  justify-content: flex-end;
+  gap: 6px;
+  z-index: 6;
 }
 
+/* Seat Info Pill */
 .seat-badge {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 4px 10px;
+  gap: 6px;
+  padding: 4px 11px;
   border-radius: 999px;
-  background: rgba(9, 26, 20, 0.72);
-  border: 1px solid rgba(201, 162, 94, 0.25);
-  color: #efe7d6;
-  font-size: 0.78rem;
+  background: rgba(7, 20, 15, 0.82);
+  border: 1px solid rgba(210, 172, 96, 0.34);
+  color: #f3ecda;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.38);
+  transition: all 0.2s ease;
 }
 
 .seat-badge.active-seat {
-  border-color: var(--brass-gold);
-  box-shadow: 0 0 12px rgba(201, 162, 94, 0.35);
+  border-color: var(--gold-bright);
+  background: rgba(20, 62, 46, 0.92);
+  box-shadow: 0 0 18px rgba(242, 207, 126, 0.48);
+}
+
+.seat-badge-vertical {
+  flex-direction: column;
+  border-radius: 12px;
+  padding: 6px 7px;
+  gap: 3px;
+  font-size: 0.72rem;
 }
 
 .badge-tag {
-  padding: 1px 6px;
+  padding: 1px 5px;
   border-radius: 4px;
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.68rem;
+  font-weight: 800;
 }
 
-.tag-dealer { background: #c9a25e; color: #1b1109; }
-.tag-kong-lock { background: #b82925; color: #fff; }
-.tag-qishou { background: #1d7a55; color: #fff; }
+.tag-dealer { background: var(--gold-bright); color: #201205; }
+.tag-kong-lock { background: #c92a25; color: #fff; animation: pulseSoft 1.8s infinite; }
+.tag-qishou { background: #1d8a5e; color: #fff; }
 
 .seat-score {
-  font-weight: 700;
-  color: #f3d08b;
+  font-weight: 800;
+  color: var(--gold-bright);
   font-variant-numeric: tabular-nums;
 }
 
-.seat-score.neg { color: #f19996; }
+.seat-score.neg { color: #fca5a5; }
 
-.opp-rack {
+/* North Horizontal Standing Rack */
+.rack-north {
   display: flex;
-  gap: 3px;
-  flex-wrap: wrap;
-  justify-content: center;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+/* West & East Vertical Standing Tile Columns (Real Mahjong Soul Style!) */
+.rack-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rack-side .mj-tile--stand-side {
+  margin-top: -10px;
+}
+.rack-side .mj-tile--stand-side:first-child {
+  margin-top: 0;
 }
 
 .opp-melds {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
   justify-content: center;
+}
+
+.opp-melds-vertical {
+  flex-direction: column;
+  gap: 4px;
 }
 
 .meld-group {
   display: inline-flex;
   gap: 1px;
   padding: 2px 3px;
-  background: rgba(0, 0, 0, 0.22);
-  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(210, 172, 96, 0.22);
+  border-radius: 6px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
 }
 
-/* Center Arena: Discards + Compass */
+/* ==========================================================================
+   Center Table Arena: 3D Physical Tile Wall (待摸牌山) + 4 Rivers + Compass
+   ========================================================================== */
+
 .table-center {
   grid-column: 2;
   grid-row: 2;
+  position: relative;
+  display: grid;
+  grid-template-rows: 22px 1fr 22px;
+  grid-template-columns: 24px 1fr 24px;
+  align-items: center;
+  justify-items: center;
+  gap: 4px;
+  min-height: 0;
+}
+
+/* 3D Stacked Tile Wall (牌山) along all 4 inner edges! */
+.wall-edge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.wall-edge--north { grid-column: 2; grid-row: 1; }
+.wall-edge--south { grid-column: 2; grid-row: 3; }
+.wall-edge--west  { grid-column: 1; grid-row: 2; flex-direction: column; gap: 2px; }
+.wall-edge--east  { grid-column: 3; grid-row: 2; flex-direction: column; gap: 2px; }
+
+.wall-block {
+  position: relative;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #2ba176 0%, #176c4d 65%, #0c3d2a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.52);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.wall-edge--north .wall-block,
+.wall-edge--south .wall-block {
+  width: 22px;
+  height: 15px;
+}
+
+.wall-edge--west .wall-block,
+.wall-edge--east .wall-block {
+  width: 16px;
+  height: 19px;
+}
+
+/* 2-layer stacked thickness indicator! */
+.wall-block.stack-two {
+  box-shadow:
+    0 2px 0 #ebe3cf,
+    0 5px 0 #0e4a34,
+    0 7px 10px rgba(0, 0, 0, 0.55);
+}
+
+.wall-block.stack-one {
+  opacity: 0.85;
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #ebe3cf, 0 4px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* Inner Arena inside the 4 Tile Walls: Rivers + Center Compass */
+.arena-inner {
+  grid-column: 2;
+  grid-row: 2;
+  width: 100%;
+  height: 100%;
   display: grid;
   grid-template-rows: 1fr auto 1fr;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   justify-items: center;
   gap: 8px;
-  min-height: 0;
+  padding: 6px;
 }
 
+/* Authentic 6-tile-per-row Mahjong Rivers */
 .river {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(6, 30px);
   gap: 3px;
-  max-width: 240px;
-  align-content: flex-start;
+  align-content: start;
   justify-content: center;
 }
 
-.river-north { grid-column: 2; grid-row: 1; }
-.river-south { grid-column: 2; grid-row: 3; }
-.river-west  { grid-column: 1; grid-row: 2; max-width: 150px; justify-content: flex-end; }
-.river-east  { grid-column: 3; grid-row: 2; max-width: 150px; justify-content: flex-start; }
+.river-north { grid-column: 2; grid-row: 1; align-self: end; }
+.river-south { grid-column: 2; grid-row: 3; align-self: start; }
+.river-west  {
+  grid-column: 1;
+  grid-row: 2;
+  grid-template-columns: repeat(4, 30px);
+  justify-self: end;
+}
+.river-east  {
+  grid-column: 3;
+  grid-row: 2;
+  grid-template-columns: repeat(4, 30px);
+  justify-self: start;
+}
 
+/* Center Mahjong Compass Hub */
 .compass-hub {
   grid-column: 2;
   grid-row: 2;
-  min-width: 168px;
-  padding: 12px 18px;
+  min-width: 158px;
+  padding: 10px 16px;
   border-radius: 14px;
-  background: rgba(7, 25, 19, 0.78);
-  border: 1px solid var(--brass-soft);
+  background: radial-gradient(circle at 50% 30%, rgba(20, 56, 44, 0.92), rgba(7, 22, 17, 0.94));
+  border: 2px solid rgba(215, 176, 98, 0.45);
   text-align: center;
-  color: #f3ebd9;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  box-shadow:
+    inset 0 0 14px rgba(0, 0, 0, 0.5),
+    0 10px 26px rgba(0, 0, 0, 0.5);
+  position: relative;
+}
+
+.compass-winds {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.66rem;
+  color: rgba(242, 207, 126, 0.6);
+  margin-bottom: 2px;
+  letter-spacing: 0.08em;
 }
 
 .wall-counter {
   font-family: "Noto Serif SC", serif;
-  font-size: 1.55rem;
-  font-weight: 700;
-  color: var(--brass-gold);
-  line-height: 1.1;
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--gold-bright);
+  line-height: 1.05;
+  text-shadow: 0 2px 10px rgba(242, 207, 126, 0.35);
 }
 
 .wall-label {
-  font-size: 0.74rem;
-  color: #a9bdb3;
+  font-size: 0.72rem;
+  color: #a9c7ba;
   margin-top: 2px;
 }
 
+.turn-status-pill {
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(242, 207, 126, 0.14);
+  border: 1px solid rgba(242, 207, 126, 0.3);
+  color: #fae3aa;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
 .offered-spotlight {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(201, 162, 94, 0.2);
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(210, 172, 96, 0.25);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -419,42 +567,67 @@ html, body {
 }
 
 .offered-spotlight span {
-  font-size: 0.74rem;
-  color: #f0cf8b;
-  font-weight: 600;
+  font-size: 0.72rem;
+  color: var(--gold-bright);
+  font-weight: 700;
 }
 
-/* South Human Player Hand & Action Bar */
+/* ==========================================================================
+   South Human Hand & Tactile Game Action Bar
+   ========================================================================== */
+
 .action-bar {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 38px;
+  gap: 10px;
+  min-height: 40px;
   flex-wrap: wrap;
 }
 
 .action-btn {
   border: none;
-  border-radius: 9px;
-  padding: 8px 18px;
-  font-size: 0.92rem;
-  font-weight: 700;
+  border-radius: 10px;
+  padding: 8px 20px;
+  font-family: "Noto Serif SC", serif;
+  font-size: 0.98rem;
+  font-weight: 800;
   cursor: pointer;
-  letter-spacing: 0.04em;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
-  transition: transform 0.12s ease, filter 0.15s ease;
+  letter-spacing: 0.08em;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.14s ease, filter 0.15s ease;
+  animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .action-btn:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.08);
+  transform: translateY(-3px) scale(1.04);
+  filter: brightness(1.1);
 }
 
-.action-btn--hu { background: linear-gradient(180deg, #d93b36 0%, #9f1c18 100%); color: #fff; }
-.action-btn--kong { background: linear-gradient(180deg, #e0b354 0%, #b48329 100%); color: #1b1106; }
-.action-btn--meld { background: linear-gradient(180deg, #278f67 0%, #166044 100%); color: #fff; }
-.action-btn--pass { background: rgba(255, 255, 255, 0.14); color: #ebe3d3; }
+.action-btn--hu {
+  background: linear-gradient(180deg, #e7423a 0%, #9b1612 100%);
+  color: #fff6dc;
+  border: 1px solid #f7b07c;
+  box-shadow: 0 0 22px rgba(231, 66, 58, 0.65);
+}
+
+.action-btn--kong {
+  background: linear-gradient(180deg, #f3cd74 0%, #b57e1f 100%);
+  color: #1f1004;
+  border: 1px solid #fff0be;
+}
+
+.action-btn--meld {
+  background: linear-gradient(180deg, #27a373 0%, #136345 100%);
+  color: #fff;
+  border: 1px solid rgba(167, 243, 208, 0.5);
+}
+
+.action-btn--pass {
+  background: rgba(18, 32, 27, 0.85);
+  color: #cdd8d2;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
 
 .human-area {
   display: flex;
@@ -468,13 +641,14 @@ html, body {
   display: flex;
   align-items: flex-end;
   gap: 4px;
-  padding: 6px 10px;
-  border-radius: 12px;
-  background: rgba(5, 20, 15, 0.36);
+  padding: 6px 12px 4px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(4, 15, 11, 0.18), rgba(4, 15, 11, 0.5));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 /* ==========================================================================
-   3D Sculpted Mahjong Tiles
+   Authentic 3D Porcelain & Emerald Jade Mahjong Tiles
    ========================================================================== */
 
 .mj-tile {
@@ -482,33 +656,98 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, #fffdf8 0%, var(--tile-face) 82%, var(--tile-edge) 100%);
-  border: 1px solid #d5cab3;
-  border-bottom: 4px solid var(--tile-jade);
-  border-radius: 6px;
-  box-shadow: var(--shadow-tile);
+  background: linear-gradient(180deg, var(--porcelain-top) 0%, var(--porcelain-mid) 78%, var(--porcelain-bot) 100%);
+  border: 1px solid #d4c8ae;
+  border-radius: 7px;
   padding: 1px;
   user-select: none;
   flex-shrink: 0;
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
 }
 
-.mj-tile--xs { width: 24px; height: 34px; border-bottom-width: 2px; border-radius: 4px; }
-.mj-tile--sm { width: 31px; height: 43px; border-bottom-width: 3px; border-radius: 5px; }
-.mj-tile--md { width: 42px; height: 58px; }
-.mj-tile--lg { width: 50px; height: 68px; border-bottom-width: 5px; border-radius: 7px; }
-
-.mj-tile--back {
-  background: linear-gradient(160deg, #24845f 0%, var(--tile-jade) 60%, var(--tile-jade-deep) 100%);
-  border-color: #16563d;
-  border-bottom-color: #0b2d20;
+.tile-face-gloss {
+  position: absolute;
+  inset: 1px 2px auto 2px;
+  height: 36%;
+  border-radius: 5px 5px 10px 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0));
+  pointer-events: none;
 }
 
-.tile-back-pattern {
+/* Lying 3D tiles (rivers & melds) */
+.mj-tile--xs {
+  width: 29px;
+  height: 39px;
+  border-radius: 4px;
+  box-shadow:
+    0 2px 0 #cfc3a8,
+    0 4px 0 var(--jade-mid),
+    0 6px 8px rgba(0, 0, 0, 0.48);
+}
+
+.mj-tile--sm {
+  width: 36px;
+  height: 49px;
+  border-radius: 5px;
+  box-shadow:
+    0 2px 0 #cfc3a8,
+    0 5px 0 var(--jade-mid),
+    0 8px 11px rgba(0, 0, 0, 0.48);
+}
+
+.mj-tile--md {
+  width: 46px;
+  height: 62px;
+  box-shadow:
+    0 3px 0 #cfc3a8,
+    0 6px 0 var(--jade-mid),
+    0 10px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* Grand Standing 3D Human Hand Tiles (with top emerald rim + bottom porcelain bevel!) */
+.mj-tile--lg {
+  width: 52px;
+  height: 72px;
+  border-radius: 8px;
+  border-top: 5px solid var(--jade-top);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.9),
+    0 3px 0 #d5c9ae,
+    0 6px 0 #9f9277,
+    0 11px 18px rgba(0, 0, 0, 0.58);
+}
+
+/* Standing 3D North Opponent Tile Back */
+.mj-tile--stand-north {
+  width: 26px;
+  height: 36px;
+  background: linear-gradient(180deg, #ece3cf 0%, #d8ccb2 22%, var(--jade-top) 25%, var(--jade-mid) 78%, var(--jade-deep) 100%);
+  border: 1px solid #0e4a34;
+  border-radius: 5px;
+  box-shadow: 0 5px 9px rgba(0, 0, 0, 0.52);
+}
+
+/* Standing 3D West / East Side-Profile Tile */
+.mj-tile--stand-side {
+  width: 24px;
+  height: 29px;
+  background: linear-gradient(90deg, var(--jade-deep) 0%, var(--jade-top) 55%, #ebe2ce 60%, #d4c6a8 100%);
+  border: 1px solid #0c412d;
+  border-radius: 4px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+}
+
+.mj-tile--back:not(.mj-tile--stand-north):not(.mj-tile--stand-side) {
+  background: linear-gradient(160deg, var(--jade-top) 0%, var(--jade-mid) 62%, var(--jade-deep) 100%);
+  border-color: #145e42;
+  box-shadow: 0 3px 0 #0a2f21, 0 6px 9px rgba(0, 0, 0, 0.5);
+}
+
+.tile-back-inner {
   width: 72%;
   height: 76%;
   border-radius: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 .tile-svg {
@@ -517,20 +756,18 @@ html, body {
   display: block;
 }
 
-.mark-258 {
+.badge-258 {
   position: absolute;
   top: 2px;
   right: 2px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #cfa144;
-  opacity: 0.85;
-}
-
-.mj-tile--xs .mark-258,
-.mj-tile--sm .mark-258 {
-  display: none;
+  font-size: 9px;
+  line-height: 1;
+  padding: 1px 2.5px;
+  border-radius: 3px;
+  background: rgba(202, 152, 54, 0.2);
+  color: #9e6b13;
+  font-weight: 800;
+  pointer-events: none;
 }
 
 .mj-tile--playable {
@@ -538,143 +775,245 @@ html, body {
 }
 
 .mj-tile--playable:hover {
-  transform: translateY(-10px);
-  box-shadow: 0 12px 18px rgba(0, 0, 0, 0.45), 0 0 0 2px var(--brass-gold);
-  z-index: 4;
+  transform: translateY(-14px) scale(1.03);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 2px var(--gold-bright),
+    0 5px 0 #d5c9ae,
+    0 18px 26px rgba(0, 0, 0, 0.65);
+  z-index: 10;
 }
 
 .mj-tile--drawn {
-  margin-left: 12px;
+  margin-left: 16px;
+  animation: drawDrop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mj-tile--recommended {
-  box-shadow: 0 0 0 2px #26b87b, 0 8px 16px rgba(22, 122, 79, 0.45);
-  transform: translateY(-5px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 2.5px #34d399,
+    0 3px 0 #d5c9ae,
+    0 6px 0 #9f9277,
+    0 12px 22px rgba(16, 185, 129, 0.45);
+  transform: translateY(-6px);
+}
+
+.mj-tile--chi-highlight {
+  transform: translateY(-10px);
+  box-shadow: 0 0 0 2.5px var(--gold-bright), 0 12px 20px rgba(242, 207, 126, 0.5);
+}
+
+.mj-tile--latest {
+  animation: discardSlam 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow:
+    0 0 0 2px var(--gold-bright),
+    0 2px 0 #cfc3a8,
+    0 4px 0 var(--jade-mid),
+    0 8px 16px rgba(242, 207, 126, 0.45);
+}
+
+.discard-beacon {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--gold-bright);
+  font-size: 11px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  animation: beaconBounce 0.9s ease-in-out infinite;
+  pointer-events: none;
 }
 
 .tile-danger-bar {
   position: absolute;
-  left: 4px;
-  right: 4px;
-  bottom: -2px;
-  height: 3px;
+  left: 5px;
+  right: 5px;
+  bottom: 2px;
+  height: 3.5px;
   border-radius: 2px;
 }
 
-.tile-danger-bar.danger-mid { background: #e69d2c; }
-.tile-danger-bar.danger-high { background: #dc2626; }
+.tile-danger-bar.danger-mid { background: #f59e0b; }
+.tile-danger-bar.danger-high { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
 
 /* ==========================================================================
-   Right: Warm Parchment Coach Sidebar
+   Dramatic Callout VFX Overlay (吃 / 碰 / 开杠 / 补张 / 起手胡 / 胡!)
+   ========================================================================== */
+
+.vfx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  overflow: hidden;
+}
+
+.vfx-callout {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 10px 26px;
+  border-radius: 14px;
+  font-family: "Noto Serif SC", "Kaiti SC", serif;
+  font-size: 2.1rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  animation: calloutBurst 0.92s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+}
+
+.vfx-callout--meld {
+  background: radial-gradient(circle, rgba(24, 130, 88, 0.96) 0%, rgba(10, 62, 42, 0.94) 100%);
+  color: #fff6dc;
+  border: 2px solid var(--gold-bright);
+  box-shadow: 0 0 36px rgba(38, 176, 122, 0.72), 0 10px 28px rgba(0, 0, 0, 0.6);
+}
+
+.vfx-callout--kong,
+.vfx-callout--gold {
+  background: radial-gradient(circle, #f3ce74 0%, #b57b1b 100%);
+  color: #211003;
+  border: 2px solid #fff5d1;
+  box-shadow: 0 0 44px rgba(243, 206, 116, 0.85), 0 12px 30px rgba(0, 0, 0, 0.6);
+}
+
+.vfx-callout--hu {
+  font-size: 3.1rem;
+  padding: 14px 40px;
+  background: radial-gradient(circle, #e53935 0%, #8e110d 100%);
+  color: #fff4c8;
+  border: 3px solid var(--gold-bright);
+  box-shadow: 0 0 65px rgba(235, 58, 52, 0.9), 0 16px 40px rgba(0, 0, 0, 0.7);
+}
+
+.vfx-sub {
+  display: block;
+  font-family: "Noto Sans SC", sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  text-align: center;
+  margin-top: 2px;
+  opacity: 0.92;
+}
+
+/* Seat anchor positions for VFX */
+.vfx-pos-0 { left: 50%; top: 74%; }
+.vfx-pos-1 { left: 78%; top: 48%; }
+.vfx-pos-2 { left: 50%; top: 22%; }
+.vfx-pos-3 { left: 22%; top: 48%; }
+.vfx-pos-center { left: 50%; top: 48%; }
+
+/* ==========================================================================
+   Right: Unified Dark-Jade Lacquer Tactical Coach Drawer
    ========================================================================== */
 
 .coach-panel {
-  background: var(--parchment-bg);
-  border-left: 1px solid var(--ink-border);
+  background: var(--hud-bg);
+  border-left: 1px solid var(--hud-border);
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  padding: 16px;
-  gap: 14px;
+  padding: 12px;
+  gap: 10px;
 }
 
 .coach-section {
-  background: var(--parchment-card);
-  border: 1px solid var(--ink-border);
-  border-radius: var(--radius-md);
-  padding: 13px 14px;
-  box-shadow: 0 2px 6px rgba(28, 36, 32, 0.04);
+  background: var(--hud-card);
+  border: 1px solid var(--hud-border);
+  border-radius: 12px;
+  padding: 11px 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .section-title {
-  margin: 0 0 10px;
-  font-size: 0.86rem;
+  margin: 0 0 8px;
+  font-size: 0.82rem;
   font-weight: 700;
-  color: var(--ink-primary);
+  color: var(--gold-bright);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
 .section-hint {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 500;
-  color: var(--ink-secondary);
+  color: var(--hud-muted);
 }
 
-/* 5-Path Shanten Bars */
 .shanten-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
+  gap: 5px;
 }
 
 .shanten-pill {
-  background: var(--parchment-bg);
-  border: 1px solid var(--ink-border);
+  background: rgba(7, 18, 14, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 8px;
-  padding: 6px 4px;
+  padding: 6px 3px;
   text-align: center;
 }
 
 .shanten-pill.tenpai {
-  background: var(--grade-green-bg);
-  border-color: var(--grade-green);
+  background: var(--green-bg);
+  border-color: var(--green-accent);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.25);
 }
 
 .shanten-name {
-  font-size: 0.7rem;
-  color: var(--ink-secondary);
+  font-size: 0.66rem;
+  color: var(--hud-muted);
   margin-bottom: 2px;
 }
 
 .shanten-val {
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 800;
-  color: var(--ink-primary);
+  color: var(--hud-text);
 }
 
 .shanten-pill.tenpai .shanten-val {
-  color: var(--grade-green);
+  color: var(--green-accent);
 }
 
-/* Evaluation Stamp & Feedback */
 .grade-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
+  gap: 4px;
+  padding: 2px 8px;
   border-radius: 6px;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
-.grade-green  { background: var(--grade-green-bg); color: var(--grade-green); }
-.grade-yellow { background: var(--grade-yellow-bg); color: var(--grade-yellow); }
-.grade-red    { background: var(--grade-red-bg); color: var(--grade-red); }
+.grade-green  { background: var(--green-bg); color: var(--green-accent); border: 1px solid rgba(52, 211, 153, 0.35); }
+.grade-yellow { background: var(--yellow-bg); color: var(--yellow-accent); border: 1px solid rgba(251, 191, 36, 0.35); }
+.grade-red    { background: var(--red-bg); color: var(--red-accent); border: 1px solid rgba(248, 113, 113, 0.4); }
 
 .coach-text {
-  margin: 8px 0 6px;
-  font-size: 0.84rem;
+  margin: 6px 0;
+  font-size: 0.8rem;
   line-height: 1.55;
-  color: var(--ink-primary);
+  color: #e6dfd0;
 }
 
 .coach-tip {
-  font-size: 0.78rem;
-  color: var(--ink-secondary);
-  background: var(--parchment-bg);
-  padding: 7px 10px;
+  font-size: 0.74rem;
+  color: #d9cfa8;
+  background: rgba(242, 207, 126, 0.09);
+  padding: 6px 9px;
   border-radius: 7px;
-  border-left: 3px solid var(--brass-gold);
+  border-left: 3px solid var(--gold-mid);
+  line-height: 1.45;
 }
 
-/* Top-3 Recommendation Rows */
 .rec-list {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
 }
 
 .rec-row {
@@ -684,12 +1023,15 @@ html, body {
   gap: 8px;
   padding: 7px 9px;
   border-radius: 8px;
-  background: var(--parchment-bg);
-  font-size: 0.82rem;
+  background: rgba(7, 18, 14, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 0.79rem;
+  color: var(--hud-text);
 }
 
 .rec-row.top-1 {
-  background: var(--grade-green-bg);
+  background: rgba(18, 86, 59, 0.45);
+  border-color: rgba(52, 211, 153, 0.45);
   font-weight: 600;
 }
 
@@ -700,43 +1042,43 @@ html, body {
 }
 
 .rec-meta {
-  font-size: 0.72rem;
-  color: var(--ink-secondary);
+  font-size: 0.7rem;
+  color: var(--hud-muted);
 }
 
 .rec-ev {
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  color: var(--ink-primary);
+  font-weight: 800;
+  color: var(--gold-bright);
+  white-space: nowrap;
 }
 
-/* Live Event Feed */
 .event-feed {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  max-height: 170px;
+  gap: 4px;
+  max-height: 155px;
   overflow-y: auto;
-  font-size: 0.78rem;
-  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  color: #bfd1c8;
 }
 
 .event-item {
-  padding: 4px 6px;
+  padding: 4px 7px;
   border-radius: 5px;
-  background: var(--parchment-bg);
+  background: rgba(7, 18, 14, 0.55);
   line-height: 1.4;
 }
 
 /* ==========================================================================
-   Heqie Drill Studio View
+   Heqie Drill Studio View (Unified Jade & Lacquer Theme)
    ========================================================================== */
 
 .drill-workspace {
-  height: calc(100vh - 58px);
+  height: calc(100vh - 54px);
   overflow-y: auto;
-  background: linear-gradient(180deg, #161d1a 0%, #101513 100%);
-  padding: 20px 28px 40px;
+  background: radial-gradient(circle at 50% 0%, #1c130d 0%, #0a100d 100%);
+  padding: 18px 26px 40px;
 }
 
 .drill-container {
@@ -744,7 +1086,7 @@ html, body {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .drill-toolbar {
@@ -752,7 +1094,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 }
 
 .category-pills {
@@ -762,29 +1104,30 @@ html, body {
 }
 
 .cat-pill {
-  border: 1px solid rgba(201, 162, 94, 0.28);
+  border: 1px solid var(--gold-dim);
   background: rgba(255, 255, 255, 0.05);
   color: #e4dbca;
-  padding: 7px 14px;
+  padding: 6px 14px;
   border-radius: 999px;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   cursor: pointer;
   transition: all 0.16s ease;
 }
 
 .cat-pill.active {
-  background: var(--brass-gold);
-  color: #1c1209;
-  font-weight: 700;
+  background: linear-gradient(180deg, #ecc97b 0%, #be903b 100%);
+  color: #1c1005;
+  font-weight: 800;
 }
 
 .drill-board {
   border-radius: 18px;
   padding: 22px 26px;
-  background: radial-gradient(ellipse at 50% 35%, var(--felt-center) 0%, var(--felt-edge) 100%);
-  border: 6px solid var(--rail-warm);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
-  color: #f4ecdc;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(25, 98, 74, 0.22), rgba(4, 18, 13, 0.5)),
+    url("/static/assets/table_felt.jpg") center / cover no-repeat;
+  border: 8px solid var(--rail-mahogany-mid);
+  box-shadow: inset 0 0 0 1px var(--gold-dim), 0 18px 42px rgba(0, 0, 0, 0.55);
 }
 
 .drill-header {
@@ -798,14 +1141,15 @@ html, body {
 .drill-header h2 {
   margin: 0;
   font-family: "Noto Serif SC", serif;
-  font-size: 1.28rem;
+  font-size: 1.24rem;
+  color: var(--gold-bright);
 }
 
 .drill-desc {
   margin: 0 0 16px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   line-height: 1.55;
-  color: #d6e4dd;
+  color: #dfece5;
 }
 
 .drill-opponents {
@@ -816,8 +1160,8 @@ html, body {
 }
 
 .drill-opp-box {
-  background: rgba(7, 24, 18, 0.65);
-  border: 1px solid rgba(201, 162, 94, 0.2);
+  background: rgba(6, 20, 15, 0.72);
+  border: 1px solid var(--gold-dim);
   border-radius: 10px;
   padding: 10px;
   display: flex;
@@ -826,28 +1170,28 @@ html, body {
 }
 
 .drill-opp-title {
-  font-size: 0.78rem;
-  color: var(--brass-gold);
-  font-weight: 600;
+  font-size: 0.76rem;
+  color: var(--gold-bright);
+  font-weight: 700;
 }
 
 .drill-result-card {
-  background: var(--parchment-bg);
-  color: var(--ink-primary);
+  background: var(--hud-bg);
+  border: 1px solid var(--gold-dim);
   border-radius: 14px;
-  padding: 20px 24px;
-  border: 1px solid var(--ink-border);
+  padding: 18px 22px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
 }
 
 /* ==========================================================================
-   Modals (Blunder Intercept & Post-Game Review)
+   Modals (Dark Lacquer & Gold Framing)
    ========================================================================== */
 
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(9, 14, 12, 0.72);
-  backdrop-filter: blur(4px);
+  background: rgba(5, 10, 8, 0.78);
+  backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -856,11 +1200,11 @@ html, body {
 }
 
 .modal-card {
-  background: var(--parchment-bg);
-  color: var(--ink-primary);
+  background: linear-gradient(180deg, #132820 0%, #0c1a15 100%);
+  color: var(--hud-text);
   border-radius: 16px;
-  border: 1px solid var(--brass-soft);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  border: 1.5px solid var(--gold-mid);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
   width: 100%;
   max-width: 560px;
   max-height: 88vh;
@@ -875,7 +1219,8 @@ html, body {
 .modal-title {
   margin: 0 0 10px;
   font-family: "Noto Serif SC", serif;
-  font-size: 1.22rem;
+  font-size: 1.24rem;
+  color: var(--gold-bright);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -896,8 +1241,8 @@ html, body {
 }
 
 .kpi-box {
-  background: var(--parchment-card);
-  border: 1px solid var(--ink-border);
+  background: rgba(7, 18, 14, 0.72);
+  border: 1px solid var(--hud-border);
   border-radius: 10px;
   padding: 10px;
   text-align: center;
@@ -906,12 +1251,12 @@ html, body {
 .kpi-num {
   font-size: 1.35rem;
   font-weight: 800;
-  color: var(--ink-primary);
+  color: var(--gold-bright);
 }
 
 .kpi-lbl {
   font-size: 0.74rem;
-  color: var(--ink-secondary);
+  color: var(--hud-muted);
 }
 
 .niao-strip {
@@ -920,23 +1265,97 @@ html, body {
   gap: 10px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--parchment-card);
-  border: 1px solid var(--ink-border);
+  background: rgba(7, 18, 14, 0.65);
+  border: 1px solid var(--gold-dim);
   margin: 10px 0;
 }
 
+/* ==========================================================================
+   Keyframe Animations
+   ========================================================================== */
+
+@keyframes drawDrop {
+  0%   { transform: translateY(-28px) scale(1.06); opacity: 0.2; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes discardSlam {
+  0%   { transform: scale(1.32) translateY(-10px); opacity: 0.4; }
+  70%  { transform: scale(0.96) translateY(0); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes beaconBounce {
+  0%, 100% { transform: translate(-50%, 0); }
+  50%      { transform: translate(-50%, -5px); }
+}
+
+@keyframes calloutBurst {
+  0%   { transform: translate(-50%, -50%) scale(0.45); opacity: 0; }
+  22%  { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+  36%  { transform: translate(-50%, -50%) scale(1.0); opacity: 1; }
+  80%  { transform: translate(-50%, -50%) scale(1.0); opacity: 1; }
+  100% { transform: translate(-50%, -58%) scale(1.06); opacity: 0; }
+}
+
+@keyframes popIn {
+  0%   { transform: scale(0.82) translateY(6px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.68; }
+}
+
+/* Sleek Dark-Jade Scrollbars */
+.coach-panel,
+.event-feed,
+.drill-workspace,
+.modal-card {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(210, 172, 96, 0.35) rgba(7, 18, 14, 0.5);
+}
+
+.coach-panel::-webkit-scrollbar,
+.event-feed::-webkit-scrollbar,
+.drill-workspace::-webkit-scrollbar,
+.modal-card::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.coach-panel::-webkit-scrollbar-track,
+.event-feed::-webkit-scrollbar-track,
+.drill-workspace::-webkit-scrollbar-track,
+.modal-card::-webkit-scrollbar-track {
+  background: rgba(7, 18, 14, 0.45);
+  border-radius: 999px;
+}
+
+.coach-panel::-webkit-scrollbar-thumb,
+.event-feed::-webkit-scrollbar-thumb,
+.drill-workspace::-webkit-scrollbar-thumb,
+.modal-card::-webkit-scrollbar-thumb {
+  background: rgba(210, 172, 96, 0.38);
+  border-radius: 999px;
+}
+
+.coach-panel::-webkit-scrollbar-thumb:hover,
+.event-feed::-webkit-scrollbar-thumb:hover,
+.drill-workspace::-webkit-scrollbar-thumb:hover,
+.modal-card::-webkit-scrollbar-thumb:hover {
+  background: rgba(242, 207, 126, 0.62);
+}
+
 @media (max-width: 1120px) {
+  html, body { overflow: auto; }
   .workspace {
     grid-template-columns: 1fr;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: auto auto;
     height: auto;
     overflow: visible;
   }
-  .mahjong-table {
-    min-height: 560px;
-  }
-  .coach-panel {
-    border-left: none;
-    border-top: 1px solid var(--ink-border);
-  }
+  .mahjong-table { min-height: 600px; }
+  .coach-panel { border-left: none; border-top: 1px solid var(--hud-border); }
 }

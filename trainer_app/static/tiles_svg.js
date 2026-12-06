@@ -1,8 +1,8 @@
 /**
- * Handcrafted SVG renderer for all 27 Changsha Mahjong tiles (0..26) + concealed back (-1).
- * 0..8   : 1万..9万 (Wan / Characters)
- * 9..17  : 1筒..9筒 (Tong / Dots)
- * 18..26 : 1条..9条 (Tiao / Bamboos)
+ * Carved Porcelain 3D SVG Tile Renderer for all 27 Changsha Mahjong tiles (0..26).
+ * 0..8   : 1万..9万 (Characters / Wan)
+ * 9..17  : 1筒..9筒 (Lotus Coins / Tong)
+ * 18..26 : 1条..9条 (Carved Bamboo / Tiao)
  */
 
 const CN_NUMERALS = ["一", "二", "三", "四", "五", "六", "七", "八", "九"];
@@ -22,162 +22,191 @@ export function tileLabel(tileId) {
 function renderWanSVG(rank) {
   const num = CN_NUMERALS[rank - 1];
   return `
-    <svg viewBox="0 0 44 60" class="tile-svg" aria-hidden="true">
-      <text x="22" y="24" text-anchor="middle" font-size="18" font-weight="700"
-            fill="#1f2937" font-family="'Noto Serif SC', 'Songti SC', serif">${num}</text>
-      <text x="22" y="49" text-anchor="middle" font-size="22" font-weight="800"
-            fill="#b82925" font-family="'Noto Serif SC', 'Songti SC', serif">萬</text>
+    <svg viewBox="0 0 60 80" class="tile-svg" aria-hidden="true">
+      <rect x="4" y="4" width="52" height="72" rx="5" fill="none" stroke="rgba(180,152,102,0.24)" stroke-width="1"/>
+      <text x="30" y="32" text-anchor="middle" font-size="25" font-weight="900"
+            fill="#14233b" font-family="'Kaiti SC','STKaiti','Noto Serif SC',serif">${num}</text>
+      <line x1="16" y1="38" x2="44" y2="38" stroke="rgba(184,32,26,0.22)" stroke-width="1"/>
+      <text x="30" y="67" text-anchor="middle" font-size="31" font-weight="900"
+            fill="#b91d18" font-family="'Kaiti SC','STKaiti','Noto Serif SC',serif">萬</text>
     </svg>`;
 }
 
-function dotCircle(cx, cy, r, color) {
+function lotusCoin(cx, cy, r, outerColor, innerColor = "#fbf7ee") {
+  const rMid = (r * 0.66).toFixed(2);
+  const rCore = (r * 0.28).toFixed(2);
+  const dash = (r * 0.42).toFixed(2);
   return `
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" />
-    <circle cx="${cx}" cy="${cy}" r="${(r * 0.56).toFixed(2)}" fill="none" stroke="#faf6ec" stroke-width="1.2" />
-    <circle cx="${cx}" cy="${cy}" r="${(r * 0.22).toFixed(2)}" fill="#faf6ec" />
+    <g>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="${outerColor}" />
+      <circle cx="${cx}" cy="${cy}" r="${(r * 0.86).toFixed(2)}" fill="none" stroke="${innerColor}" stroke-width="1.2" opacity="0.9"/>
+      <circle cx="${cx}" cy="${cy}" r="${rMid}" fill="none" stroke="${innerColor}" stroke-width="1.5" stroke-dasharray="${dash} ${(r * 0.24).toFixed(2)}"/>
+      <circle cx="${cx}" cy="${cy}" r="${rCore}" fill="${innerColor}" />
+      <circle cx="${cx}" cy="${cy}" r="${(r * 0.13).toFixed(2)}" fill="${outerColor}" />
+    </g>
   `;
 }
 
 function renderTongSVG(rank) {
-  const G = "#196f4a"; // Jade green
-  const R = "#b82925"; // Vermilion red
-  const B = "#1c3b63"; // Deep indigo
+  const G = "#166b46"; // Deep jade
+  const R = "#c2241f"; // Lacquer crimson
+  const B = "#183966"; // Imperial indigo
   let shapes = "";
 
   if (rank === 1) {
+    // Imperial ornate 1-Tong lotus wheel
+    let petals = "";
+    for (let i = 0; i < 8; i++) {
+      const a = (i * 45 * Math.PI) / 180;
+      const px = (30 + Math.cos(a) * 14.5).toFixed(1);
+      const py = (40 + Math.sin(a) * 14.5).toFixed(1);
+      petals += `<circle cx="${px}" cy="${py}" r="3.2" fill="#f7eed8" stroke="${G}" stroke-width="0.9"/>`;
+    }
     shapes = `
-      <circle cx="22" cy="30" r="15" fill="${G}" />
-      <circle cx="22" cy="30" r="12" fill="none" stroke="#faf6ec" stroke-width="1.5" stroke-dasharray="3 2" />
-      <circle cx="22" cy="30" r="8" fill="${R}" />
-      <circle cx="22" cy="30" r="4.2" fill="#faf6ec" />
-      <circle cx="22" cy="30" r="2.2" fill="${B}" />
+      <circle cx="30" cy="40" r="21.5" fill="${G}" />
+      <circle cx="30" cy="40" r="19" fill="none" stroke="#e4c273" stroke-width="1.4" />
+      ${petals}
+      <circle cx="30" cy="40" r="11" fill="${R}" stroke="#fbf7ee" stroke-width="1.5"/>
+      <circle cx="30" cy="40" r="6.2" fill="none" stroke="#f7dfb0" stroke-width="1.3" stroke-dasharray="2.5 1.8"/>
+      <circle cx="30" cy="40" r="3.4" fill="#fbf7ee" />
+      <circle cx="30" cy="40" r="1.6" fill="${B}" />
     `;
   } else if (rank === 2) {
-    shapes = dotCircle(22, 18, 7.2, G) + dotCircle(22, 42, 7.2, B);
+    shapes = lotusCoin(30, 23, 10.5, G) + lotusCoin(30, 57, 10.5, B);
   } else if (rank === 3) {
-    shapes = dotCircle(12, 14, 5.8, B) + dotCircle(22, 30, 5.8, R) + dotCircle(32, 46, 5.8, G);
+    shapes = lotusCoin(16, 18, 8.2, B) + lotusCoin(30, 40, 8.2, R) + lotusCoin(44, 62, 8.2, G);
   } else if (rank === 4) {
     shapes =
-      dotCircle(13, 18, 6.2, B) + dotCircle(31, 18, 6.2, G) +
-      dotCircle(13, 42, 6.2, G) + dotCircle(31, 42, 6.2, B);
+      lotusCoin(18, 22, 8.6, B) + lotusCoin(42, 22, 8.6, G) +
+      lotusCoin(18, 58, 8.6, G) + lotusCoin(42, 58, 8.6, B);
   } else if (rank === 5) {
     shapes =
-      dotCircle(12, 15, 5.4, B) + dotCircle(32, 15, 5.4, G) +
-      dotCircle(22, 30, 5.6, R) +
-      dotCircle(12, 45, 5.4, G) + dotCircle(32, 45, 5.4, B);
+      lotusCoin(16, 19, 7.6, B) + lotusCoin(44, 19, 7.6, G) +
+      lotusCoin(30, 40, 8.0, R) +
+      lotusCoin(16, 61, 7.6, G) + lotusCoin(44, 61, 7.6, B);
   } else if (rank === 6) {
     shapes =
-      dotCircle(14, 14, 5.4, G) + dotCircle(30, 14, 5.4, G) +
-      dotCircle(14, 33, 5.4, R) + dotCircle(30, 33, 5.4, R) +
-      dotCircle(14, 47, 5.4, R) + dotCircle(30, 47, 5.4, R);
+      lotusCoin(19, 17, 7.6, G) + lotusCoin(41, 17, 7.6, G) +
+      lotusCoin(19, 44, 7.6, R) + lotusCoin(41, 44, 7.6, R) +
+      lotusCoin(19, 63, 7.6, R) + lotusCoin(41, 63, 7.6, R);
   } else if (rank === 7) {
     shapes =
-      dotCircle(11, 12, 4.6, G) + dotCircle(22, 17, 4.6, G) + dotCircle(33, 22, 4.6, G) +
-      dotCircle(14, 35, 5.0, R) + dotCircle(30, 35, 5.0, R) +
-      dotCircle(14, 48, 5.0, R) + dotCircle(30, 48, 5.0, R);
+      lotusCoin(15, 14, 6.4, G) + lotusCoin(30, 21, 6.4, G) + lotusCoin(45, 28, 6.4, G) +
+      lotusCoin(19, 47, 7.0, R) + lotusCoin(41, 47, 7.0, R) +
+      lotusCoin(19, 64, 7.0, R) + lotusCoin(41, 64, 7.0, R);
   } else if (rank === 8) {
-    const ys = [11, 23.5, 36.5, 49];
-    shapes = ys.map((y) => dotCircle(14, y, 4.7, B) + dotCircle(30, y, 4.7, B)).join("");
+    const ys = [14, 31.3, 48.6, 66];
+    shapes = ys.map((y) => lotusCoin(19, y, 6.6, B) + lotusCoin(41, y, 6.6, B)).join("");
   } else if (rank === 9) {
     const rows = [
-      { y: 13, c: B },
-      { y: 30, c: R },
-      { y: 47, c: G },
+      { y: 17, c: B },
+      { y: 40, c: R },
+      { y: 63, c: G },
     ];
     shapes = rows
-      .map((row) => dotCircle(11, row.y, 4.5, row.c) + dotCircle(22, row.y, 4.5, row.c) + dotCircle(33, row.y, 4.5, row.c))
+      .map((row) => lotusCoin(15, row.y, 6.4, row.c) + lotusCoin(30, row.y, 6.4, row.c) + lotusCoin(45, row.y, 6.4, row.c))
       .join("");
   }
 
-  return `<svg viewBox="0 0 44 60" class="tile-svg" aria-hidden="true">${shapes}</svg>`;
+  return `<svg viewBox="0 0 60 80" class="tile-svg" aria-hidden="true">${shapes}</svg>`;
 }
 
-function bambooStick(x, y, h, color, angle = 0) {
+function carvedBamboo(x, y, h, color, angle = 0) {
   const cx = x;
   const cy = y + h / 2;
   const rot = angle ? ` transform="rotate(${angle} ${cx} ${cy})"` : "";
   return `
     <g${rot}>
-      <rect x="${x - 2.6}" y="${y}" width="5.2" height="${h}" rx="2.4" fill="${color}" />
-      <line x1="${x - 2.6}" y1="${cy}" x2="${x + 2.6}" y2="${cy}" stroke="#faf6ec" stroke-width="1.3" />
-      <line x1="${x}" y1="${y + 2}" x2="${x}" y2="${y + h - 2}" stroke="#faf6ec" stroke-width="0.8" opacity="0.65" />
+      <rect x="${x - 3.9}" y="${y}" width="7.8" height="${h}" rx="3.4" fill="${color}" />
+      <rect x="${x - 4.7}" y="${y + 1.5}" width="9.4" height="2.4" rx="1.2" fill="${color}" />
+      <rect x="${x - 4.7}" y="${y + h - 3.9}" width="9.4" height="2.4" rx="1.2" fill="${color}" />
+      <rect x="${x - 4.5}" y="${cy - 1.3}" width="9.0" height="2.6" rx="1.2" fill="#fbf7ee" />
+      <line x1="${x - 1.3}" y1="${y + 3}" x2="${x - 1.3}" y2="${y + h - 3}" stroke="#ffffff" stroke-width="1.2" opacity="0.48" stroke-linecap="round"/>
     </g>
   `;
 }
 
 function renderTiaoSVG(rank) {
-  const G = "#196f4a";
-  const R = "#b82925";
-  const B = "#1c3b63";
+  const G = "#166b46";
+  const R = "#c2241f";
+  const B = "#183966";
   let s = "";
 
   if (rank === 1) {
-    // Stylized jade & crimson sparrow emblem (幺鸡)
+    // Exquisite carved jade & crimson sparrow/peacock (幺鸡)
     s = `
-      <ellipse cx="22" cy="36" rx="9" ry="11" fill="${G}" />
-      <circle cx="22" cy="20" r="6" fill="${G}" />
-      <polygon points="27,18 34,20 27,22" fill="${R}" />
-      <circle cx="24" cy="19" r="1.4" fill="#faf6ec" />
-      <path d="M14 34 Q22 28 30 34 Q22 44 14 34 Z" fill="${R}" opacity="0.85" />
-      <path d="M17 46 L14 53 M22 47 L22 54 M27 46 L30 53" stroke="${B}" stroke-width="2" stroke-linecap="round" />
+      <ellipse cx="30" cy="49" rx="13" ry="15" fill="${G}" />
+      <path d="M18 46 Q30 37 42 46 Q30 61 18 46 Z" fill="${R}" />
+      <path d="M22 47 Q30 42 38 47 Q30 56 22 47 Z" fill="#e5bf6e" opacity="0.9" />
+      <circle cx="30" cy="24" r="8.2" fill="${G}" />
+      <path d="M26 16 Q29 9 34 14" stroke="${R}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <polygon points="37,21 47,24 37,27" fill="${R}" />
+      <circle cx="32.5" cy="22.8" r="2.1" fill="#fbf7ee" />
+      <circle cx="33.1" cy="22.8" r="1.0" fill="#111" />
+      <path d="M23 63 L18 72 M30 64 L30 73 M37 63 L42 72" stroke="${B}" stroke-width="2.6" stroke-linecap="round" />
+      <path d="M16 72 L44 72" stroke="#c9a25e" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
     `;
   } else if (rank === 2) {
-    s = bambooStick(22, 9, 18, B) + bambooStick(22, 33, 18, G);
+    s = carvedBamboo(30, 11, 25, B) + carvedBamboo(30, 44, 25, G);
   } else if (rank === 3) {
-    s = bambooStick(22, 9, 18, B) + bambooStick(14, 33, 18, G) + bambooStick(30, 33, 18, G);
+    s = carvedBamboo(30, 11, 25, B) + carvedBamboo(18, 44, 25, G) + carvedBamboo(42, 44, 25, G);
   } else if (rank === 4) {
     s =
-      bambooStick(14, 9, 18, B) + bambooStick(30, 9, 18, G) +
-      bambooStick(14, 33, 18, G) + bambooStick(30, 33, 18, B);
+      carvedBamboo(18, 11, 25, B) + carvedBamboo(42, 11, 25, G) +
+      carvedBamboo(18, 44, 25, G) + carvedBamboo(42, 44, 25, B);
   } else if (rank === 5) {
     s =
-      bambooStick(12, 9, 17, G) + bambooStick(32, 9, 17, B) +
-      bambooStick(22, 21, 18, R) +
-      bambooStick(12, 34, 17, B) + bambooStick(32, 34, 17, G);
+      carvedBamboo(15, 11, 24, G) + carvedBamboo(45, 11, 24, B) +
+      carvedBamboo(30, 28, 24, R) +
+      carvedBamboo(15, 45, 24, B) + carvedBamboo(45, 45, 24, G);
   } else if (rank === 6) {
     s =
-      bambooStick(12, 9, 18, G) + bambooStick(22, 9, 18, G) + bambooStick(32, 9, 18, G) +
-      bambooStick(12, 33, 18, B) + bambooStick(22, 33, 18, B) + bambooStick(32, 33, 18, B);
+      carvedBamboo(16, 11, 25, G) + carvedBamboo(30, 11, 25, G) + carvedBamboo(44, 11, 25, G) +
+      carvedBamboo(16, 44, 25, B) + carvedBamboo(30, 44, 25, B) + carvedBamboo(44, 44, 25, B);
   } else if (rank === 7) {
     s =
-      bambooStick(22, 6, 13, R) +
-      bambooStick(12, 23, 14, G) + bambooStick(22, 23, 14, B) + bambooStick(32, 23, 14, G) +
-      bambooStick(12, 41, 14, B) + bambooStick(22, 41, 14, G) + bambooStick(32, 41, 14, B);
+      carvedBamboo(30, 7, 19, R) +
+      carvedBamboo(16, 30, 20, G) + carvedBamboo(30, 30, 20, B) + carvedBamboo(44, 30, 20, G) +
+      carvedBamboo(16, 54, 20, B) + carvedBamboo(30, 54, 20, G) + carvedBamboo(44, 54, 20, B);
   } else if (rank === 8) {
     s =
-      bambooStick(12, 8, 17, G) + bambooStick(22, 8, 17, G, -22) + bambooStick(32, 8, 17, G) +
-      bambooStick(22, 20, 14, B, 22) +
-      bambooStick(12, 35, 17, B) + bambooStick(22, 35, 17, B, 22) + bambooStick(32, 35, 17, B) +
-      bambooStick(22, 26, 14, G, -22);
+      carvedBamboo(15, 10, 24, G) + carvedBamboo(30, 11, 22, G, -24) + carvedBamboo(45, 10, 24, G) +
+      carvedBamboo(30, 25, 20, B, 24) +
+      carvedBamboo(15, 46, 24, B) + carvedBamboo(30, 45, 22, B, 24) + carvedBamboo(45, 46, 24, B) +
+      carvedBamboo(30, 35, 20, G, -24);
   } else if (rank === 9) {
     s =
-      bambooStick(12, 7, 13, R) + bambooStick(22, 7, 13, B) + bambooStick(32, 7, 13, G) +
-      bambooStick(12, 23.5, 13, R) + bambooStick(22, 23.5, 13, B) + bambooStick(32, 23.5, 13, G) +
-      bambooStick(12, 40, 13, R) + bambooStick(22, 40, 13, B) + bambooStick(32, 40, 13, G);
+      carvedBamboo(16, 8, 19, R) + carvedBamboo(30, 8, 19, B) + carvedBamboo(44, 8, 19, G) +
+      carvedBamboo(16, 30.5, 19, R) + carvedBamboo(30, 30.5, 19, B) + carvedBamboo(44, 30.5, 19, G) +
+      carvedBamboo(16, 53, 19, R) + carvedBamboo(30, 53, 19, B) + carvedBamboo(44, 53, 19, G);
   }
 
-  return `<svg viewBox="0 0 44 60" class="tile-svg" aria-hidden="true">${s}</svg>`;
+  return `<svg viewBox="0 0 60 80" class="tile-svg" aria-hidden="true">${s}</svg>`;
 }
 
-export function renderTileInnerHTML(tileId) {
+export function renderTileInnerHTML(tileId, show258 = true) {
   if (tileId < 0 || tileId > 26) {
-    return `<div class="tile-back-pattern"></div>`;
+    return `<div class="tile-back-inner"></div>`;
   }
   const suit = Math.floor(tileId / 9);
   const rank = (tileId % 9) + 1;
   const svg = suit === 0 ? renderWanSVG(rank) : suit === 1 ? renderTongSVG(rank) : renderTiaoSVG(rank);
-  const mark258 = is258Tile(tileId) ? `<span class="mark-258" title="258 将牌"></span>` : "";
-  return `${svg}${mark258}`;
+  const mark = show258 && is258Tile(tileId) ? `<span class="badge-258" title="258 将牌">将</span>` : "";
+  return `<div class="tile-face-gloss"></div>${svg}${mark}`;
 }
 
 export function createTileElement(tileId, options = {}) {
   const {
-    size = "md",       // "xs" | "sm" | "md" | "lg"
+    size = "md",       // "xs" | "sm" | "md" | "lg" | "stand-north" | "stand-side"
     playable = false,
     drawn = false,
     danger = 0,
     recommended = false,
+    latestDiscard = false,
+    chiPartner = false,
+    show258 = true,
     onClick = null,
+    onHover = null,
   } = options;
 
   const el = document.createElement(playable ? "button" : "div");
@@ -188,20 +217,36 @@ export function createTileElement(tileId, options = {}) {
   if (playable) el.classList.add("mj-tile--playable");
   if (drawn) el.classList.add("mj-tile--drawn");
   if (recommended) el.classList.add("mj-tile--recommended");
+  if (latestDiscard) el.classList.add("mj-tile--latest");
+  if (chiPartner) el.classList.add("mj-tile--chi-highlight");
 
+  el.dataset.tileId = String(tileId);
   el.title = tileLabel(tileId);
   el.setAttribute("aria-label", tileLabel(tileId));
-  el.innerHTML = renderTileInnerHTML(tileId);
+
+  if (size === "stand-north" || size === "stand-side") {
+    el.innerHTML = `<div class="tile-3d-shell"></div>`;
+  } else {
+    el.innerHTML = renderTileInnerHTML(tileId, show258 && (size === "lg" || size === "md"));
+  }
+
+  if (latestDiscard) {
+    const beacon = document.createElement("span");
+    beacon.className = "discard-beacon";
+    beacon.textContent = "▼";
+    el.appendChild(beacon);
+  }
 
   if (danger > 0.35 && playable) {
     const bar = document.createElement("span");
     bar.className = danger > 0.85 ? "tile-danger-bar danger-high" : "tile-danger-bar danger-mid";
-    bar.title = `点炮风险指数 ${danger.toFixed(2)}`;
+    bar.title = `放铳风险指数 ${danger.toFixed(2)}`;
     el.appendChild(bar);
   }
 
-  if (playable && typeof onClick === "function") {
-    el.addEventListener("click", onClick);
+  if (playable) {
+    if (typeof onClick === "function") el.addEventListener("click", onClick);
+    if (typeof onHover === "function") el.addEventListener("mouseenter", onHover);
   }
   return el;
 }

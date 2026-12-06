@@ -34,6 +34,8 @@ def test_sparring_lifecycle_hint_undo_and_review():
     assert len(st["players"]) == 4
     assert len(st["legal_actions"]) > 0
     assert "shanten" in st["telemetry"]
+    assert isinstance(st.get("wall_stack_sizes"), list)
+    assert sum(st["wall_stack_sizes"]) == st["wall_remaining"]
     # Partial observability check: opponent hands must be hidden while game is active
     if not st["done"]:
         assert st["players"][1]["hand_tiles"] == []
@@ -55,6 +57,9 @@ def test_sparring_lifecycle_hint_undo_and_review():
     act_data = r_act.json()
     assert act_data["intercepted"] is False
     assert act_data["state"]["can_undo"] is True
+    assert isinstance(act_data["state"].get("timeline_frames"), list)
+    assert len(act_data["state"]["timeline_frames"]) >= 1
+    assert sum(act_data["state"]["wall_stack_sizes"]) == act_data["state"]["wall_remaining"]
 
     # 4. Undo the move
     r_undo = client.post("/api/game/undo", json={"session_id": sid, "show_hint": True})

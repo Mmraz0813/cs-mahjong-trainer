@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>长沙麻将训练器 · 私人 AI 教练与交互式牌桌</title>
-  <meta name="description" content="精通长沙麻将 v1.0 规则的 AI 实战陪练牌桌、五路向听实时教练、恶手拦截与何切专项特训平台。" />
+  <title>长沙麻将训练器 · 3D 雀楼牌桌与私人 AI 教练</title>
+  <meta name="description" content="精通长沙麻将 v1.0 规则的 3D 交互式牌桌、待摸牌山、真人节奏播报、五路向听教练与何切专项特训平台。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <header class="top-bar">
     <div class="brand">
       <h1>长沙麻将训练器</h1>
-      <span class="brand-sub">v1.0 规则引擎 · 258将 · 一杠到底 · 方位指数扎鸟</span>
+      <span class="brand-sub">v1.0 · 258将 · 物理牌山 · 一杠到底</span>
     </div>
 
     <nav class="mode-tabs" aria-label="训练模式切换">
@@ -24,6 +24,14 @@
 
     <div class="top-controls" id="sparring-controls">
       <select id="tier-select" class="tier-select" title="选择对手 AI 等级"></select>
+      <select id="speed-select" class="tier-select" title="调节 AI 出牌节奏">
+        <option value="1" selected>1x 真人节奏</option>
+        <option value="2">2x 流畅节奏</option>
+      </select>
+      <label class="toggle-chip" title="开启或关闭麻将打牌与吃碰杠胡音效">
+        <input id="chk-sound" type="checkbox" checked />
+        音效
+      </label>
       <label class="toggle-chip" title="打出红灯大恶手时自动暂停提醒，支持悔棋重选">
         <input id="chk-intercept" type="checkbox" checked />
         恶手拦截
@@ -37,62 +45,81 @@
     </div>
   </header>
 
-  <!-- ==================== 模式一：实战陪练牌桌 ==================== -->
+  <!-- ==================== 模式一：3D 实战陪练牌桌 ==================== -->
   <main id="view-sparring" class="workspace">
-    <section class="table-stage" aria-label="长沙麻将交互式牌桌">
+    <section class="table-stage" aria-label="长沙麻将 3D 交互式牌桌">
       <div class="mahjong-table">
+        <!-- Dramatic Callout VFX Layer (吃 / 碰 / 开杠 / 补张 / 起手胡 / 胡!) -->
+        <div id="vfx-layer" class="vfx-layer" aria-live="polite"></div>
+
         <!-- North (Seat 2) -->
         <div class="seat-north">
           <div id="badge-2" class="seat-badge">对家（北）</div>
-          <div id="melds-2" class="opp-melds"></div>
-          <div id="hand-2" class="opp-rack"></div>
+          <div class="north-row">
+            <div id="hand-2" class="rack-north"></div>
+            <div id="melds-2" class="opp-melds"></div>
+          </div>
         </div>
 
         <!-- West (Seat 3) -->
         <div class="seat-west">
-          <div id="badge-3" class="seat-badge">上家（西）</div>
-          <div id="melds-3" class="opp-melds"></div>
-          <div id="hand-3" class="opp-rack"></div>
+          <div class="side-stack-col">
+            <div id="badge-3" class="seat-badge seat-badge-vertical">上家</div>
+            <div id="hand-3" class="rack-side"></div>
+          </div>
+          <div id="melds-3" class="opp-melds opp-melds-vertical"></div>
         </div>
 
-        <!-- Center Arena -->
+        <!-- Center Arena: 4-Sided 3D Physical Tile Walls (待摸牌山) + 4 Rivers + Compass -->
         <div class="table-center">
-          <div id="river-2" class="river river-north"></div>
-          <div id="river-3" class="river river-west"></div>
+          <div id="wall-north" class="wall-edge wall-edge--north" title="待摸牌山（北墙）"></div>
+          <div id="wall-west" class="wall-edge wall-edge--west" title="待摸牌山（西墙）"></div>
 
-          <div class="compass-hub">
-            <div id="wall-remaining" class="wall-counter">55</div>
-            <div class="wall-label">剩余牌墙 · <span id="phase-label">行牌中</span></div>
-            <div id="offered-box" class="offered-spotlight view-hidden">
-              <span id="offered-title">当前桌面牌</span>
-              <div id="offered-tiles" style="display:flex;gap:4px;"></div>
+          <div class="arena-inner">
+            <div id="river-2" class="river river-north"></div>
+            <div id="river-3" class="river river-west"></div>
+
+            <div class="compass-hub">
+              <div class="compass-winds"><span>西</span><span>北</span><span>东</span></div>
+              <div id="wall-remaining" class="wall-counter">55</div>
+              <div class="wall-label">待摸余牌 · <span id="wall-stacks-label">28 叠</span></div>
+              <div id="turn-status-pill" class="turn-status-pill">轮到你出牌</div>
+              <div id="offered-box" class="offered-spotlight view-hidden">
+                <span id="offered-title">当前响应牌</span>
+                <div id="offered-tiles" style="display:flex;gap:4px;"></div>
+              </div>
             </div>
+
+            <div id="river-1" class="river river-east"></div>
+            <div id="river-0" class="river river-south"></div>
           </div>
 
-          <div id="river-1" class="river river-east"></div>
-          <div id="river-0" class="river river-south"></div>
+          <div id="wall-east" class="wall-edge wall-edge--east" title="待摸牌山（东墙）"></div>
+          <div id="wall-south" class="wall-edge wall-edge--south" title="待摸牌山（南墙）"></div>
         </div>
 
         <!-- East (Seat 1) -->
         <div class="seat-east">
-          <div id="badge-1" class="seat-badge">下家（东）</div>
-          <div id="melds-1" class="opp-melds"></div>
-          <div id="hand-1" class="opp-rack"></div>
+          <div class="side-stack-col">
+            <div id="badge-1" class="seat-badge seat-badge-vertical">下家</div>
+            <div id="hand-1" class="rack-side"></div>
+          </div>
+          <div id="melds-1" class="opp-melds opp-melds-vertical"></div>
         </div>
 
         <!-- South (Seat 0 - Human Player) -->
         <div class="seat-south">
           <div id="action-bar" class="action-bar"></div>
           <div class="human-area">
-            <div id="melds-0" class="opp-melds"></div>
             <div id="hand-0" class="human-hand" aria-label="你的手牌"></div>
+            <div id="melds-0" class="opp-melds"></div>
           </div>
           <div id="badge-0" class="seat-badge">你（南）</div>
         </div>
       </div>
     </section>
 
-    <!-- Right Tactical Coach Panel -->
+    <!-- Right Dark-Jade Tactical Coach Drawer -->
     <aside class="coach-panel" aria-label="AI 私人教练分析面板">
       <div class="coach-section">
         <h2 class="section-title">
@@ -107,8 +134,8 @@
           上一手教练评分
           <span id="last-grade-badge" class="grade-badge grade-green">等待出牌</span>
         </h2>
-        <p id="coach-explanation" class="coach-text">点击下方手牌即可出牌；开启「恶手拦截」后，当你打出明显大失误时教练会自动拦下并讲解。</p>
-        <div id="coach-tip" class="coach-tip">提示：金色右上小点标注的是 2 / 5 / 8 将牌；开启「实时提示」可查看每张牌的放铳风险与 TOP-3 推荐。</div>
+        <p id="coach-explanation" class="coach-text">点击下方 3D 手牌即可出牌；AI 对手将按真实人类节奏逐家摸打，吃/碰/杠/胡均有动效与音效反馈。</p>
+        <div id="coach-tip" class="coach-tip">提示：牌面右上「将」字标注 2/5/8 将牌；开启「实时提示」可查看绿框推荐牌与牌底红色放铳风险条。</div>
       </div>
 
       <div id="hint-section" class="coach-section">
@@ -119,7 +146,7 @@
         <div id="rec-list" class="rec-list"></div>
       </div>
 
-      <div class="coach-section" style="flex:1;min-height:130px;">
+      <div class="coach-section" style="flex:1;min-height:125px;">
         <h2 class="section-title">
           牌桌动态播报
           <span class="section-hint">含起手胡/摇骰/开杠</span>
@@ -154,8 +181,8 @@
 
         <div id="drill-special-actions" class="action-bar" style="margin-bottom:10px;"></div>
         <div class="human-area">
-          <div id="drill-melds" class="opp-melds"></div>
           <div id="drill-hand" class="human-hand"></div>
+          <div id="drill-melds" class="opp-melds"></div>
         </div>
       </div>
 
@@ -185,7 +212,7 @@
       <div id="blunder-tip" class="coach-tip" style="margin-bottom:12px;"></div>
       <div id="blunder-top3" class="rec-list"></div>
       <div class="modal-actions">
-        <button id="btn-force-play" class="btn btn-ghost" style="color:var(--ink-secondary);background:#e7dfd0;" type="button">坚持打出</button>
+        <button id="btn-force-play" class="btn btn-ghost" type="button">坚持打出</button>
         <button id="btn-rethink" class="btn btn-primary" type="button">悔棋重选（推荐）</button>
       </div>
     </div>
@@ -201,8 +228,8 @@
       <div id="review-weakness" class="coach-tip" style="margin-bottom:12px;"></div>
       <div id="review-blunders" class="rec-list"></div>
       <div class="modal-actions">
-        <button id="btn-close-review" class="btn btn-ghost" style="color:var(--ink-secondary);background:#e7dfd0;" type="button">查看牌面</button>
-        <button id="btn-review-next" class="btn btn-primary" type="button">再来一局</button>
+        <button id="btn-close-review" class="btn btn-ghost" type="button">查看牌面</button>
+        <button id="btn-review-next" class="btn btn-gold" type="button">再来一局</button>
       </div>
     </div>
   </div>
