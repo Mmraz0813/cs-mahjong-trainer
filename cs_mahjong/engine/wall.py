@@ -34,10 +34,12 @@ class PhysicalWall:
         else:
             tile_list = [int(x) for x in tiles]
 
-        # Build stacks of 2 tiles from front to back
+        # Build stacks of 2 tiles from front to back, preserving fixed physical slot IDs (0..53)
         self._stacks: List[List[int]] = []
         for i in range(0, len(tile_list), 2):
             self._stacks.append(tile_list[i : i + 2])
+        self._total_slots: int = len(self._stacks)
+        self._slot_ids: List[int] = list(range(self._total_slots))
         self._remaining: int = len(tile_list)
 
     @property
@@ -54,6 +56,13 @@ class PhysicalWall:
         """Return a deep copy of current stacks (front to back) for debugging/tests."""
         return [list(s) for s in self._stacks]
 
+    def ring_snapshot(self) -> List[int]:
+        """Return fixed-length physical ring slot counts (0, 1, or 2 tiles per slot, front to back)."""
+        ring = [0] * self._total_slots
+        for slot_id, stk in zip(self._slot_ids, self._stacks):
+            ring[slot_id] = len(stk)
+        return ring
+
     def draw_normal(self) -> int:
         """Draw 1 tile from the front (head) of the wall."""
         if self._remaining <= 0:
@@ -61,6 +70,7 @@ class PhysicalWall:
         tile = self._stacks[0].pop(0)
         if not self._stacks[0]:
             self._stacks.pop(0)
+            self._slot_ids.pop(0)
         self._remaining -= 1
         return tile
 
@@ -78,6 +88,7 @@ class PhysicalWall:
         tile = self._stacks[-1].pop(0)
         if not self._stacks[-1]:
             self._stacks.pop(-1)
+            self._slot_ids.pop(-1)
         self._remaining -= 1
         return tile
 
@@ -102,12 +113,14 @@ class PhysicalWall:
         if sum_a <= n_stacks:
             target_idx = n_stacks - sum_a
             flipped = self._stacks.pop(target_idx)
+            self._slot_ids.pop(target_idx)
             self._remaining -= len(flipped)
             return flipped, sum_a
 
         if min_b <= n_stacks:
             target_idx = n_stacks - min_b
             flipped = self._stacks.pop(target_idx)
+            self._slot_ids.pop(target_idx)
             self._remaining -= len(flipped)
             return flipped, min_b
 
@@ -127,5 +140,7 @@ class PhysicalWall:
     def copy(self) -> "PhysicalWall":
         w = PhysicalWall.__new__(PhysicalWall)
         w._stacks = [list(s) for s in self._stacks]
+        w._total_slots = self._total_slots
+        w._slot_ids = list(self._slot_ids)
         w._remaining = self._remaining
         return w

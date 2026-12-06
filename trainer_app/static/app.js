@@ -669,15 +669,40 @@ async function handleUndo() {
 // 3D Two-Layer Stacked Physical Tile Wall (真实双层堆叠牌山 + 牌尾余牌可视)
 // =========================================================================
 
-function renderPhysicalWall(wallRemaining, stackSizes = []) {
-  const sizes =
-    stackSizes.length > 0
-      ? stackSizes
-      : Array.from(
-          { length: Math.ceil(wallRemaining / 2) },
-          (_, i, arr) => (i === arr.length - 1 && wallRemaining % 2 === 1 ? 1 : 2)
-        );
-  const totalStacks = sizes.length;
+function renderPhysicalWall(wallRemaining, stackSizes = [], wallRing = []) {
+  // Build exact 54-slot clockwise physical ring (108 Changsha tiles = 54 fixed 2-tile slots).
+  // Clockwise ring indices (0 = first dealt -> 53 = final tail stack):
+  //   South left (dealt first, R->L): 0..7
+  //   West  (B->T):                   8..20  (13 slots)
+  //   North (L->R):                   21..34 (14 slots)
+  //   East  (T->B):                   35..47 (13 slots)
+  //   South right (tail/dead, R->L):  48..53 (6 slots)
+  let ring;
+  if (Array.isArray(wallRing) && wallRing.length === 54) {
+    ring = wallRing;
+  } else {
+    const sizes =
+      stackSizes.length > 0
+        ? stackSizes
+        : Array.from(
+            { length: Math.ceil(wallRemaining / 2) },
+            (_, i, arr) => (i === arr.length - 1 && wallRemaining % 2 === 1 ? 1 : 2)
+          );
+    ring = new Array(54).fill(0);
+    const startSlot = Math.max(0, 54 - sizes.length);
+    for (let i = 0; i < sizes.length && startSlot + i < 54; i++) {
+      ring[startSlot + i] = sizes[i];
+    }
+  }
+
+  const activeSlots = [];
+  for (let s = 0; s < ring.length; s++) {
+    if (ring[s] > 0) activeSlots.push(s);
+  }
+  const totalStacks = activeSlots.length;
+  const headSlot = activeSlots.length > 0 ? activeSlots[0] : -1;
+  const tailSet = new Set(activeSlots.slice(Math.max(0, activeSlots.length - 4)));
+
   document.getElementById("wall-remaining").textContent = String(wallRemaining);
   document.getElementById("wall-stacks-label").textContent = `${totalStacks}叠`;
 
@@ -687,44 +712,63 @@ function renderPhysicalWall(wallRemaining, stackSizes = []) {
       tailNote.textContent = `尾局余牌 · 最后 ${wallRemaining} 张 (${totalStacks}叠)`;
       tailNote.classList.add("wall-tail-note--urgent");
     } else {
-      const tailStacks = Math.min(4, totalStacks);
-      const tailTiles = sizes.slice(totalStacks - tailStacks).reduce((a, b) => a + b, 0);
-      tailNote.textContent = `双层牌山 · 牌尾金框 ${tailTiles} 张`;
+      let tailTiles = 0;
+      for (const s of tailSet) tailTiles += ring[s];
+      tailNote.textContent = `双层牌山 · 剩余 ${wallRemaining} 张 · 牌尾金框 ${tailTiles} 张`;
       tailNote.classList.remove("wall-tail-note--urgent");
     }
   }
 
-  // Distribute remaining stacks prominently starting from South foreground -> East -> North -> West
-  // matching real 3D Mahjong table visual balance!
+  // Exact visual DOM slot order for each of the 4 fixed physical wall tracks
   const edges = [
-    { el: document.getElementById("wall-south"), max: 11, orient: "h" },
-    { el: document.getElementById("wall-east"), max: 9, orient: "v" },
-    { el: document.getElementById("wall-north"), max: 11, orient: "h" },
-    { el: document.getElementById("wall-west"), max: 9, orient: "v" },
+    {
+      el: document.getElementById("wall-north"),
+      orient: "h",
+      // Left -> Right: 21..34
+      slots: [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34],
+    },
+    {
+      el: document.getElementById("wall-east"),
+      orient: "v",
+      // Top -> Bottom: 35..47
+      slots: [35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47],
+    },
+    {
+      el: document.getElementById("wall-south"),
+      orient: "h",
+      // Visual Left -> Right (clockwise R->L): left half 7..0 (dealt first), right half 53..48 (tail)
+      slots: [7, 6, 5, 4, 3, 2, 1, 0, 53, 52, 51, 50, 49, 48],
+    },
+    {
+      el: document.getElementById("wall-west"),
+      orient: "v",
+      // Visual Top -> Bottom (clockwise B->T): top 20 .. bottom 8
+      slots: [20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8],
+    },
   ];
 
-  const capacity = edges.reduce((acc, e) => acc + e.max, 0);
-  const displaySizes = sizes.length > capacity ? sizes.slice(sizes.length - capacity) : sizes;
-  const totalShown = displaySizes.length;
-  const tailStartIdx = Math.max(0, totalShown - 4);
-
-  let cursor = 0;
   for (const edge of edges) {
     if (!edge.el) continue;
     edge.el.innerHTML = "";
-    const take = Math.min(edge.max, Math.max(0, totalShown - cursor));
-    for (let i = 0; i < take; i++) {
-      const globalIdx = cursor;
-      const sz = displaySizes[cursor++];
+    for (const slotId of edge.slots) {
+      const sz = ring[slotId] || 0;
       const stk = document.createElement("div");
-      const isHead = globalIdx === 0;
-      const isTail = globalIdx >= tailStartIdx;
+      if (sz <= 0) {
+        stk.className = `wall-stack wall-stack--${edge.orient} wall-slot--empty`;
+        stk.setAttribute("aria-hidden", "true");
+        edge.el.appendChild(stk);
+        continue;
+      }
+      const isHead = slotId === headSlot;
+      const isTail = tailSet.has(slotId);
+      const posFromHead = activeSlots.indexOf(slotId) + 1;
+      const posFromTail = totalStacks - posFromHead + 1;
       stk.className = `wall-stack wall-stack--${edge.orient} ${sz >= 2 ? "stack-two" : "stack-one"}${isHead ? " wall-stack--head" : ""}${isTail ? " wall-stack--tail" : ""}`;
       stk.title = isHead
         ? `摸牌口（第 1 叠 · ${sz} 张）`
         : isTail
-          ? `牌尾区（倒数第 ${totalShown - globalIdx} 叠 · ${sz} 张）`
-          : `牌山第 ${globalIdx + 1} 叠（${sz} 张）`;
+          ? `牌尾区（倒数第 ${posFromTail} 叠 · ${sz} 张）`
+          : `牌山第 ${posFromHead} 叠（${sz} 张）`;
       stk.innerHTML = `
         <span class="w3d-shadow"></span>
         <span class="w3d-front"></span>
@@ -742,7 +786,7 @@ function renderPhysicalWall(wallRemaining, stackSizes = []) {
 // =========================================================================
 
 function renderBoardSnapshot(snap, opts = {}) {
-  renderPhysicalWall(snap.wall_remaining, snap.wall_stack_sizes || []);
+  renderPhysicalWall(snap.wall_remaining, snap.wall_stack_sizes || [], snap.wall_ring || []);
   const statusEl = document.getElementById("turn-status-pill");
   if (opts.statusText) {
     statusEl.textContent = opts.statusText;
@@ -772,7 +816,7 @@ function renderGame(st, opts = {}) {
   if (!st) return;
   btnUndo.disabled = !st.can_undo || appState.playingTimeline;
 
-  renderPhysicalWall(st.wall_remaining, st.wall_stack_sizes || []);
+  renderPhysicalWall(st.wall_remaining, st.wall_stack_sizes || [], st.wall_ring || []);
   document.getElementById("turn-status-pill").textContent = PHASE_CN[st.phase] || st.phase;
 
   // Floating Center Kong Popup when awaiting human response on flipped Kong tiles
@@ -885,6 +929,7 @@ function renderRiver(container, discards, highlightLast = false) {
 
 function renderOpponentHand(container, player, revealed) {
   container.innerHTML = "";
+  container.classList.toggle("rack-revealed", !!revealed);
   if (revealed) {
     for (const t of player.hand_tiles) {
       container.appendChild(createTileElement(t, { size: "xs", show258: false }));

@@ -300,33 +300,34 @@ body {
   background: radial-gradient(ellipse at 50% 48%, #3c1b0c 0%, #1c0c05 100%);
 }
 
-/* 3D Camera Viewport — South-Seat Human POV (50% 62%) reveals rich 3D front faces on ALL 4 walls & rivers! */
+/* 3D Camera Viewport — Authentic Reference Sitting POV (Zero top void + strong natural trapezoid taper!) */
 .table-3d-viewport {
   position: absolute;
-  inset: -4% -2% 0 -2%;
-  perspective: 880px;
-  perspective-origin: 50% 62%;
+  inset: 0;
+  perspective: 960px;
+  perspective-origin: 50% 36%;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   overflow: hidden;
 }
 
-/* Tilted True-3D Tabletop Surface — preserve-3d lets every wall, hand & river brick extrude upward in +Z! */
+/* Tilted True-3D Tabletop Surface — extends cleanly past top edge just like Tencent Happy Mahjong! */
 .table-3d-plane {
   position: relative;
-  width: 100%;
-  height: 108%;
-  transform: rotateX(33deg) translateY(-4%);
-  transform-origin: 50% 56%;
+  width: 118%;
+  height: 158%;
+  margin-bottom: -4%;
+  transform: rotateX(37deg);
+  transform-origin: 50% 88%;
   transform-style: preserve-3d;
-  border-radius: 10px;
+  border-radius: 6px;
   background:
-    radial-gradient(ellipse at 50% 44%, rgba(28, 138, 134, 0.9) 0%, rgba(14, 92, 94, 0.95) 68%, rgba(8, 62, 66, 0.99) 100%),
+    radial-gradient(ellipse at 50% 54%, rgba(28, 138, 134, 0.9) 0%, rgba(14, 92, 94, 0.95) 68%, rgba(8, 62, 66, 0.99) 100%),
     url("/static/assets/table_felt.jpg") center / cover no-repeat;
   background-blend-mode: hard-light, normal;
-  border-left: 24px solid #6b3015;
-  border-right: 24px solid #6b3015;
+  border-left: 26px solid #6b3015;
+  border-right: 26px solid #6b3015;
   border-top: 10px solid #4c210d;
   border-bottom: 14px solid #4c210d;
   box-shadow:
@@ -338,7 +339,7 @@ body {
 /* Etched Jade-Teal Inner Rail & Recessed Automatic-Table Wall Tracks (自动麻将机升牌槽) */
 .felt-inlay-frame {
   position: absolute;
-  inset: 14% 19% 23% 19%;
+  inset: 22% 20% 21% 20%;
   border: 1.5px solid rgba(112, 228, 214, 0.2);
   border-radius: 6px;
   pointer-events: none;
@@ -349,9 +350,9 @@ body {
   content: "";
   position: absolute;
   left: 50%;
-  top: 48%;
-  width: 240px;
-  height: 240px;
+  top: 50%;
+  width: 280px;
+  height: 280px;
   transform: translate(-50%, -50%) rotate(45deg);
   border: 1.5px solid rgba(112, 228, 214, 0.08);
   background: rgba(112, 228, 214, 0.025);
@@ -369,37 +370,37 @@ body {
 }
 
 .wall-track--north {
-  top: 7.4%;
+  top: 16.5%;
   left: 25%;
   right: 25%;
-  height: 44px;
+  height: 46px;
 }
 
 .wall-track--south {
-  bottom: 17.5%;
-  left: 22%;
-  right: 22%;
-  height: 48px;
+  bottom: 14.5%;
+  left: 23%;
+  right: 23%;
+  height: 50px;
 }
 
 .wall-track--west {
-  left: 12.2%;
-  top: 19%;
-  bottom: 26%;
-  width: 46px;
+  left: 14.5%;
+  top: 26%;
+  bottom: 22%;
+  width: 48px;
 }
 
 .wall-track--east {
-  right: 12.2%;
-  top: 19%;
-  bottom: 26%;
-  width: 46px;
+  right: 14.5%;
+  top: 26%;
+  bottom: 22%;
+  width: 48px;
 }
 
 .felt-watermark {
   position: absolute;
   left: 50%;
-  bottom: 26.2%;
+  bottom: 21.8%;
   transform: translateX(-50%) translateZ(0px);
   text-align: center;
   pointer-events: none;
@@ -407,53 +408,56 @@ body {
   font-family: "Noto Serif SC", serif;
   letter-spacing: 0.14em;
   border: 1.5px solid rgba(4, 38, 42, 0.24);
-  padding: 2px 14px;
+  padding: 2px 16px;
   border-radius: 3px;
 }
 
 .felt-watermark span {
   display: block;
-  font-size: 0.92rem;
+  font-size: 1.02rem;
   font-weight: 800;
 }
 
-/* ---------- 3D Plane Opponent Hands & Melds (preserve-3d, NO filter flattening!) ---------- */
+/* ---------- 3D Plane Opponent Hands & Properly Oriented Melds (沿桌边顺向排列!) ---------- */
 
 .plane-seat-north {
   position: absolute;
-  top: 2.2%;
+  top: 10.5%;
   left: 50%;
   transform: translateX(-50%);
   transform-style: preserve-3d;
   display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 18px;
+  z-index: 6;
+}
+
+/* West (上家): hand + melds aligned IN LINE vertically along the left rail! */
+.plane-seat-west {
+  position: absolute;
+  left: 7.4%;
+  top: 52%;
+  transform: translateY(-50%);
+  transform-style: preserve-3d;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 14px;
   z-index: 6;
 }
 
-.plane-seat-west {
-  position: absolute;
-  left: 4.5%;
-  top: 43%;
-  transform: translateY(-50%);
-  transform-style: preserve-3d;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  z-index: 6;
-}
-
+/* East (下家): melds at TOP-RIGHT above hand, aligned vertically along right rail (matches image.png!) */
 .plane-seat-east {
   position: absolute;
-  right: 4.5%;
-  top: 43%;
+  right: 7.4%;
+  top: 52%;
   transform: translateY(-50%);
   transform-style: preserve-3d;
   display: flex;
-  flex-direction: row-reverse;
+  flex-direction: column-reverse;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
   z-index: 6;
 }
 
@@ -474,7 +478,7 @@ body {
 
 .opp-melds {
   display: flex;
-  gap: 7px;
+  gap: 10px;
   flex-wrap: nowrap;
   justify-content: center;
   transform-style: preserve-3d;
@@ -486,22 +490,100 @@ body {
 
 .opp-melds-vertical {
   flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 10px;
 }
 
 .meld-group {
   display: inline-flex;
-  gap: 0.5px;
+  gap: 1px;
   padding: 0;
   background: transparent;
   transform-style: preserve-3d;
 }
 
+/* CRITICAL: Side opponents' Chi/Peng/Kong melds stack VERTICALLY along their own rail, NEVER horizontally! */
+.opp-melds-vertical .meld-group {
+  flex-direction: column;
+  gap: 1.5px;
+}
+
+/* North melds (#melds-2): upright bricks rotated 180deg (facing North, matching image.png top-left!) */
+#melds-2 .mj-tile--xs {
+  width: 38px;
+  height: 49px;
+}
+
+#melds-2 .mj-tile--xs .tile-face-img--flat {
+  transform: rotate(180deg);
+}
+
+/* West melds (#melds-3, 上家): sideways bricks stacked vertically, rotated +90deg facing table center! */
+#melds-3 .mj-tile--xs {
+  width: 50px;
+  height: 36px;
+}
+
+#melds-3 .mj-tile--xs .tile-face-img--flat {
+  width: 33px;
+  height: 43px;
+  transform: rotate(90deg);
+}
+
+/* East melds (#melds-1, 下家): sideways bricks stacked vertically, rotated -90deg facing table center! */
+#melds-1 .mj-tile--xs {
+  width: 50px;
+  height: 36px;
+}
+
+#melds-1 .mj-tile--xs .tile-face-img--flat {
+  width: 33px;
+  height: 43px;
+  transform: rotate(-90deg);
+}
+
+/* Post-Game Revealed Opponent Hands (胡牌/流局推倒摊牌 — 真实各家平放朝向!) */
+#hand-2.rack-revealed {
+  gap: 1.5px;
+}
+
+#hand-2.rack-revealed .mj-tile--xs {
+  width: 36px;
+  height: 47px;
+}
+
+#hand-2.rack-revealed .mj-tile--xs .tile-face-img--flat {
+  transform: rotate(180deg);
+}
+
+#hand-3.rack-revealed,
+#hand-1.rack-revealed {
+  gap: 1.5px;
+}
+
+#hand-3.rack-revealed .mj-tile--xs,
+#hand-1.rack-revealed .mj-tile--xs {
+  width: 48px;
+  height: 32px;
+}
+
+#hand-3.rack-revealed .mj-tile--xs .tile-face-img--flat {
+  width: 30px;
+  height: 40px;
+  transform: rotate(90deg);
+}
+
+#hand-1.rack-revealed .mj-tile--xs .tile-face-img--flat {
+  width: 30px;
+  height: 40px;
+  transform: rotate(-90deg);
+}
+
 /* ==========================================================================
    TRUE Volumetric CSS 3D Two-Layer Stacked Tile Walls (真实立体双层牌墙)
    - Every stack is a genuine 3D cuboid rising +Z off the green felt!
-   - 2-layer stack: --wh = 38px..42px (top emerald + upper ivory + dark crevice + lower emerald + lower ivory)
-   - 1-layer stack: --wh = half height (physically steps down in real 3D space!)
+   - 54 fixed physical ring slots (14 N + 13 E + 14 S + 13 W = 108 Changsha tiles)
+   - 2-layer stack: --wh = 38px..42px; 1-layer stack: half height
    ========================================================================== */
 
 .wall-edge {
@@ -515,28 +597,28 @@ body {
 }
 
 .wall-edge--north {
-  top: 7.6%;
+  top: 16.6%;
   left: 50%;
   transform: translateX(-50%);
 }
 
 .wall-edge--south {
-  bottom: 17.6%;
+  bottom: 14.6%;
   left: 50%;
   transform: translateX(-50%);
 }
 
 .wall-edge--west {
-  left: 12.2%;
-  top: 43%;
+  left: 14.6%;
+  top: 52%;
   transform: translateY(-50%);
   flex-direction: column;
   align-items: center;
 }
 
 .wall-edge--east {
-  right: 12.2%;
-  top: 43%;
+  right: 14.6%;
+  top: 52%;
   transform: translateY(-50%);
   flex-direction: column;
   align-items: center;
@@ -548,9 +630,14 @@ body {
   transform-style: preserve-3d;
 }
 
-/* Horizontal Wall Cuboids (North & South) */
+.wall-slot--empty {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Horizontal Wall Cuboids (North & South: 14 fixed slots) */
 .wall-stack--h {
-  width: 31px;
+  width: 30px;
   height: 42px;
   --wh: 36px;
 }
@@ -560,7 +647,7 @@ body {
 }
 
 .wall-edge--south .wall-stack--h {
-  width: 34px;
+  width: 33px;
   height: 46px;
   --wh: 42px;
 }
@@ -569,10 +656,10 @@ body {
   --wh: 21px;
 }
 
-/* Vertical Side Wall Cuboids (East & West) */
+/* Vertical Side Wall Cuboids (East & West: 13 fixed slots) */
 .wall-stack--v {
   width: 44px;
-  height: 28px;
+  height: 26px;
   --wh: 38px;
 }
 
@@ -728,11 +815,11 @@ body {
 .arena-inner {
   position: absolute;
   left: 50%;
-  top: 40.5%;
+  top: 50.5%;
   transform: translate(-50%, -50%);
   transform-style: preserve-3d;
-  width: 148px;
-  height: 148px;
+  width: 170px;
+  height: 170px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -756,7 +843,7 @@ body {
 .river-north {
   bottom: calc(100% + 14px);
   right: -4px;
-  width: 226px;
+  width: 250px;
   display: flex;
   flex-direction: row-reverse;
   flex-wrap: wrap-reverse;
@@ -767,7 +854,7 @@ body {
 .river-south {
   top: calc(100% + 12px);
   left: -4px;
-  width: 226px;
+  width: 250px;
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -780,7 +867,7 @@ body {
   top: 0;
   display: grid;
   grid-auto-flow: column;
-  grid-template-rows: repeat(6, 34px);
+  grid-template-rows: repeat(6, 37px);
   align-content: start;
   justify-content: start;
   direction: rtl;
@@ -790,43 +877,47 @@ body {
 .river-east {
   left: calc(100% + 14px);
   bottom: 0;
-  height: 219px;
+  height: 237px;
   display: flex;
   flex-direction: column-reverse;
   flex-wrap: wrap;
   align-content: flex-start;
 }
 
-/* Crisp Upright North/South & Sideways West/East 3D River Bricks */
+/* Crisp Upright North/South & Sideways West/East 3D River Bricks (all 4 oriented to seat!) */
 .river-north .mj-tile--xs,
 .river-south .mj-tile--xs {
-  width: 36px;
-  height: 47px;
+  width: 40px;
+  height: 52px;
+}
+
+.river-north .mj-tile--xs .tile-face-img--flat {
+  transform: rotate(180deg);
 }
 
 .river-west .mj-tile--xs,
 .river-east .mj-tile--xs {
-  width: 47px;
-  height: 34px;
+  width: 52px;
+  height: 37px;
   direction: ltr;
 }
 
 .river-west .mj-tile--xs .tile-face-img--flat {
-  width: 31px;
-  height: 41px;
+  width: 34px;
+  height: 45px;
   transform: rotate(90deg);
 }
 
 .river-east .mj-tile--xs .tile-face-img--flat {
-  width: 31px;
-  height: 41px;
+  width: 34px;
+  height: 45px;
   transform: rotate(-90deg);
 }
 
 /* Circular Glowing Metallic 4-Wind Compass Disc (flat embedded dial at Z=2px — zero Z-fighting!) */
 .compass-hub {
-  width: 146px;
-  height: 146px;
+  width: 166px;
+  height: 166px;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 45%, #194552 0%, #0c2732 68%, #071922 100%);
   border: 3px solid #74b2b3;
@@ -2535,9 +2626,19 @@ body {
   .river-west { grid-template-rows: repeat(6, 27px); }
   .river-east { height: 177px; }
   .river-west .mj-tile--xs,
-  .river-east .mj-tile--xs { width: 37px; height: 27px; }
+  .river-east .mj-tile--xs,
+  #melds-1 .mj-tile--xs,
+  #melds-3 .mj-tile--xs,
+  #hand-1.rack-revealed .mj-tile--xs,
+  #hand-3.rack-revealed .mj-tile--xs { width: 37px; height: 25px; }
   .river-west .mj-tile--xs .tile-face-img--flat,
-  .river-east .mj-tile--xs .tile-face-img--flat { width: 25px; height: 33px; }
+  .river-east .mj-tile--xs .tile-face-img--flat,
+  #melds-1 .mj-tile--xs .tile-face-img--flat,
+  #melds-3 .mj-tile--xs .tile-face-img--flat,
+  #hand-1.rack-revealed .mj-tile--xs .tile-face-img--flat,
+  #hand-3.rack-revealed .mj-tile--xs .tile-face-img--flat { width: 23px; height: 31px; }
+  #melds-2 .mj-tile--xs,
+  #hand-2.rack-revealed .mj-tile--xs { width: 29px; height: 38px; }
 }
 
 /* ==========================================================================
@@ -2598,13 +2699,16 @@ body {
   }
 
   .table-3d-viewport {
-    perspective: 720px;
+    perspective: 760px;
+    perspective-origin: 50% 38%;
   }
 
   .table-3d-plane {
-    width: 102%;
-    height: 102%;
-    transform: rotateX(25deg) translateY(-3%);
+    width: 114%;
+    height: 140%;
+    margin-bottom: -3%;
+    transform: rotateX(28deg);
+    transform-origin: 50% 88%;
     border-left-width: 12px;
     border-right-width: 12px;
     border-top-width: 8px;
@@ -2666,13 +2770,23 @@ body {
 
   .river-north, .river-south { width: 136px; }
   .river-north .mj-tile--xs,
-  .river-south .mj-tile--xs { width: 21px; height: 28px; }
+  .river-south .mj-tile--xs,
+  #melds-2 .mj-tile--xs,
+  #hand-2.rack-revealed .mj-tile--xs { width: 21px; height: 28px; }
   .river-west { grid-template-rows: repeat(6, 20px); }
   .river-east { height: 135px; }
   .river-west .mj-tile--xs,
-  .river-east .mj-tile--xs { width: 27px; height: 20px; }
+  .river-east .mj-tile--xs,
+  #melds-1 .mj-tile--xs,
+  #melds-3 .mj-tile--xs,
+  #hand-1.rack-revealed .mj-tile--xs,
+  #hand-3.rack-revealed .mj-tile--xs { width: 27px; height: 19px; }
   .river-west .mj-tile--xs .tile-face-img--flat,
-  .river-east .mj-tile--xs .tile-face-img--flat { width: 18px; height: 23px; }
+  .river-east .mj-tile--xs .tile-face-img--flat,
+  #melds-1 .mj-tile--xs .tile-face-img--flat,
+  #melds-3 .mj-tile--xs .tile-face-img--flat,
+  #hand-1.rack-revealed .mj-tile--xs .tile-face-img--flat,
+  #hand-3.rack-revealed .mj-tile--xs .tile-face-img--flat { width: 17px; height: 22px; }
 
   .mj-tile--kong {
     width: 58px;
