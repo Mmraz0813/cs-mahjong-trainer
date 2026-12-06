@@ -55,6 +55,12 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 # ---------------------------------------------------------------------------
 
 def _init_ai_ecosystem():
+    try:
+        import torch
+
+        torch.set_num_threads(1)
+    except Exception:
+        pass
     roster: Dict[str, TierPlayer] = {}
     if CKPT_ROOT.exists():
         try:
@@ -579,3 +585,9 @@ def api_drill_answer(req: DrillAnswerReq):
         "evaluation": asdict(ev),
         "shanten": telemetry["shanten"],
     }
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(app, host="0.0.0.0", port=8765)

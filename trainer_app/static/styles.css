@@ -1,55 +1,77 @@
 /* ==========================================================================
-   《长沙麻将训练器》— AAA 沉浸式玉翠雀楼 3D 牌桌样式系统
+   《长沙麻将训练器》— Authentic Chinese 3D Mahjong Salon & Touch-Ready Coach UI
+   Pure Vanilla CSS · Chinese Carved Ivory Tiles · iPad & Mobile Touch Ready
    ========================================================================== */
 
 :root {
-  --bg-obsidian: #0a120f;
-  --rail-mahogany-top: #4b2818;
-  --rail-mahogany-mid: #31190e;
-  --rail-mahogany-dark: #190c06;
-
+  --rail-mahogany-dark: #25130b;
+  --rail-mahogany-mid: #4a2615;
+  --rail-mahogany-light: #6e3c23;
   --gold-bright: #f2cf7e;
-  --gold-mid: #c89f52;
-  --gold-dim: rgba(210, 172, 96, 0.28);
+  --gold-mid: #c89b44;
+  --gold-dim: rgba(210, 172, 96, 0.34);
 
-  /* Unified Dark Jade Lacquer HUD (replaces clashing white office panel!) */
-  --hud-bg: rgba(11, 25, 20, 0.94);
-  --hud-card: rgba(18, 39, 32, 0.86);
-  --hud-card-elev: rgba(25, 52, 43, 0.92);
-  --hud-border: rgba(206, 168, 92, 0.24);
-  --hud-text: #f3ecdc;
-  --hud-muted: #9db6aa;
+  /* Unified Dark-Jade Lacquer HUD */
+  --hud-bg: #0c1b16;
+  --hud-card: #122620;
+  --hud-card-hover: #18322a;
+  --hud-border: rgba(210, 172, 96, 0.22);
+  --hud-text: #f3ece0;
+  --hud-muted: #93afa4;
 
-  /* 3D Porcelain & Emerald Jade Tile Materials */
-  --porcelain-top: #fffef9;
-  --porcelain-mid: #f7f1e3;
-  --porcelain-bot: #dfd5be;
-  --jade-top: #269169;
-  --jade-mid: #166a4b;
-  --jade-deep: #0b3c29;
+  /* Authentic Chinese Carved Ivory & Jade Tile Palette */
+  --ivory-top: #fffef9;
+  --ivory-mid: #faf2df;
+  --ivory-bot: #eadbc0;
+  --jade-top: #1f8a61;
+  --jade-mid: #136847;
+  --jade-deep: #0b412c;
 
-  /* Semantic Badges */
+  /* Luminous Same-Tile Highlight (Cyan-Gold) */
+  --glow-same: #38e8ff;
+  --glow-same-soft: rgba(56, 232, 255, 0.55);
+
+  /* Semantic Status */
+  --green-bg: rgba(16, 130, 84, 0.24);
   --green-accent: #34d399;
-  --green-bg: rgba(16, 128, 82, 0.28);
+  --yellow-bg: rgba(180, 118, 12, 0.24);
   --yellow-accent: #fbbf24;
-  --yellow-bg: rgba(180, 105, 14, 0.28);
+  --red-bg: rgba(185, 28, 28, 0.28);
   --red-accent: #f87171;
-  --red-bg: rgba(184, 41, 37, 0.34);
+
+  /* Responsive 3D Tile Sizing Tokens */
+  --tile-lg-w: 55px;
+  --tile-lg-h: 74px;
+  --tile-sm-w: 37px;
+  --tile-sm-h: 49px;
+  --tile-xs-w: 31px;
+  --tile-xs-h: 40px;
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: var(--bg-obsidian);
+  height: 100dvh;
+  background: #08120e;
   color: var(--hud-text);
-  font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  -webkit-font-smoothing: antialiased;
+  font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
   overflow: hidden;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
 }
 
 .view-hidden {
@@ -57,120 +79,129 @@ html, body {
 }
 
 /* ==========================================================================
-   Top Lacquer Game Bar
+   Top Lacquer & Gold Header Bar
    ========================================================================== */
 
 .top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 8px 18px;
-  height: 54px;
-  background: linear-gradient(180deg, #2b160d 0%, #170b06 100%);
-  border-bottom: 1px solid var(--gold-dim);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  gap: 10px;
+  min-height: 54px;
+  padding: 6px 16px;
+  padding-top: max(6px, env(safe-area-inset-top));
+  background: linear-gradient(180deg, #21140d 0%, #140d09 100%);
+  border-bottom: 1.5px solid rgba(216, 178, 102, 0.36);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
   position: relative;
-  z-index: 20;
+  z-index: 40;
 }
 
 .brand {
   display: flex;
   align-items: baseline;
   gap: 10px;
+  flex-shrink: 0;
 }
 
 .brand h1 {
   margin: 0;
-  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-family: "Noto Serif SC", serif;
   font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--gold-bright);
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  background: linear-gradient(180deg, #fce2a2 0%, #d3a046 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .brand-sub {
-  font-size: 0.74rem;
-  color: #bfa980;
+  font-size: 0.72rem;
+  color: rgba(242, 207, 126, 0.65);
   letter-spacing: 0.04em;
 }
 
 .mode-tabs {
-  display: flex;
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--gold-dim);
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.05);
   padding: 3px;
   border-radius: 10px;
-  gap: 3px;
+  border: 1px solid rgba(210, 172, 96, 0.22);
+  flex-shrink: 0;
 }
 
 .mode-tab {
   border: none;
   background: transparent;
-  color: #c8bfa9;
-  padding: 6px 15px;
-  border-radius: 7px;
-  font-size: 0.84rem;
+  color: #cbbba0;
+  font-size: 0.82rem;
   font-weight: 600;
+  padding: 6px 13px;
+  border-radius: 7px;
   cursor: pointer;
+  touch-action: manipulation;
   transition: all 0.18s ease;
 }
 
-.mode-tab:hover {
-  color: #fff;
-}
-
 .mode-tab.active {
-  background: linear-gradient(180deg, #21815c 0%, #12523a 100%);
-  color: #fff8e6;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  background: linear-gradient(180deg, #1f7b58 0%, #125139 100%);
+  color: #fff9eb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .top-controls {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 7px;
+  flex-wrap: nowrap;
 }
 
 .tier-select {
-  background: #23140d;
-  color: #f6ecd7;
+  background: rgba(14, 30, 24, 0.92);
+  color: #f4ebd8;
   border: 1px solid var(--gold-dim);
   border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 0.82rem;
+  padding: 5px 9px;
+  font-size: 0.79rem;
   cursor: pointer;
+  outline: none;
+}
+
+.tier-select option {
+  background: #10241d;
+  color: #f4ebd8;
 }
 
 .toggle-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 0.78rem;
-  color: #e6dcc7;
+  gap: 4px;
+  font-size: 0.77rem;
+  color: #ddd2be;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   cursor: pointer;
   user-select: none;
-  padding: 5px 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
 }
 
 .toggle-chip input {
-  accent-color: #29a877;
-  cursor: pointer;
+  accent-color: #24a173;
+  margin: 0;
 }
 
 .btn {
   border: none;
   border-radius: 8px;
-  padding: 6px 13px;
-  font-size: 0.82rem;
-  font-weight: 600;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
+  touch-action: manipulation;
+  white-space: nowrap;
+  transition: transform 0.12s ease, filter 0.16s ease, opacity 0.16s ease;
 }
 
 .btn:hover:not(:disabled) {
@@ -204,15 +235,47 @@ html, body {
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+/* Mobile/iPad Coach Drawer Toggle (hidden on wide desktop) */
+.coach-drawer-toggle {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.coach-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.coach-dot--green { background: var(--green-accent); box-shadow: 0 0 6px var(--green-accent); }
+.coach-dot--yellow { background: var(--yellow-accent); box-shadow: 0 0 6px var(--yellow-accent); }
+.coach-dot--red { background: var(--red-accent); box-shadow: 0 0 6px var(--red-accent); }
+
+.coach-drawer-header {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--hud-border);
+  color: var(--gold-bright);
+  font-family: "Noto Serif SC", serif;
+}
+
+.coach-backdrop {
+  display: none;
+}
+
 /* ==========================================================================
    Main Full-Bleed Workspace (Table + Sleek Lacquer Coach Drawer)
    ========================================================================== */
 
 .workspace {
   display: grid;
-  grid-template-columns: 1fr 356px;
-  height: calc(100vh - 54px);
+  grid-template-columns: 1fr 350px;
+  height: calc(100dvh - 54px);
   overflow: hidden;
+  position: relative;
 }
 
 /* ==========================================================================
@@ -220,12 +283,13 @@ html, body {
    ========================================================================== */
 
 .table-stage {
-  padding: 12px;
+  padding: 10px;
   background: radial-gradient(circle at 50% 45%, #23140d 0%, #090d0b 100%);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  perspective: 1400px;
+  min-width: 0;
+  min-height: 0;
 }
 
 .mahjong-table {
@@ -233,19 +297,20 @@ html, body {
   position: relative;
   border-radius: 22px;
   background:
-    radial-gradient(ellipse at 50% 44%, rgba(28, 108, 82, 0.24) 0%, rgba(4, 20, 15, 0.48) 100%),
+    radial-gradient(ellipse at 50% 44%, rgba(28, 108, 82, 0.22) 0%, rgba(4, 20, 15, 0.48) 100%),
     url("/static/assets/table_felt.jpg") center / cover no-repeat;
-  border: 11px solid var(--rail-mahogany-mid);
+  border: 10px solid var(--rail-mahogany-mid);
   box-shadow:
     inset 0 0 0 2px rgba(218, 179, 102, 0.38),
     inset 0 0 70px rgba(0, 0, 0, 0.62),
     0 20px 50px rgba(0, 0, 0, 0.65);
   display: grid;
-  grid-template-rows: 84px 1fr 164px;
-  grid-template-columns: 118px 1fr 118px;
-  padding: 10px 14px 10px;
+  grid-template-rows: 82px 1fr 170px;
+  grid-template-columns: 112px 1fr 112px;
+  padding: 8px 12px 10px;
   gap: 4px;
   overflow: hidden;
+  min-height: 0;
 }
 
 /* ---------- Seat Containers & Authentic 3D Racks ---------- */
@@ -303,7 +368,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 5px;
   z-index: 6;
 }
 
@@ -312,12 +377,12 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 11px;
+  padding: 3px 11px;
   border-radius: 999px;
-  background: rgba(7, 20, 15, 0.82);
+  background: rgba(7, 20, 15, 0.84);
   border: 1px solid rgba(210, 172, 96, 0.34);
   color: #f3ecda;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.38);
@@ -326,14 +391,14 @@ html, body {
 
 .seat-badge.active-seat {
   border-color: var(--gold-bright);
-  background: rgba(20, 62, 46, 0.92);
-  box-shadow: 0 0 18px rgba(242, 207, 126, 0.48);
+  background: rgba(20, 66, 48, 0.94);
+  box-shadow: 0 0 18px rgba(242, 207, 126, 0.55);
 }
 
 .seat-badge-vertical {
   flex-direction: column;
-  border-radius: 12px;
-  padding: 6px 7px;
+  border-radius: 11px;
+  padding: 5px 7px;
   gap: 3px;
   font-size: 0.72rem;
 }
@@ -341,7 +406,7 @@ html, body {
 .badge-tag {
   padding: 1px 5px;
   border-radius: 4px;
-  font-size: 0.68rem;
+  font-size: 0.67rem;
   font-weight: 800;
 }
 
@@ -357,14 +422,12 @@ html, body {
 
 .seat-score.neg { color: #fca5a5; }
 
-/* North Horizontal Standing Rack */
 .rack-north {
   display: flex;
   align-items: flex-end;
   gap: 2px;
 }
 
-/* West & East Vertical Standing Tile Columns (Real Mahjong Soul Style!) */
 .rack-side {
   display: flex;
   flex-direction: column;
@@ -383,6 +446,10 @@ html, body {
   gap: 5px;
   flex-wrap: wrap;
   justify-content: center;
+}
+
+.opp-melds:empty {
+  display: none;
 }
 
 .opp-melds-vertical {
@@ -415,9 +482,9 @@ html, body {
   justify-items: center;
   gap: 4px;
   min-height: 0;
+  min-width: 0;
 }
 
-/* 3D Stacked Tile Wall (牌山) along all 4 inner edges! */
 .wall-edge {
   display: flex;
   align-items: center;
@@ -452,7 +519,6 @@ html, body {
   height: 19px;
 }
 
-/* 2-layer stacked thickness indicator! */
 .wall-block.stack-two {
   box-shadow:
     0 2px 0 #ebe3cf,
@@ -466,7 +532,6 @@ html, body {
   box-shadow: 0 2px 0 #ebe3cf, 0 4px 6px rgba(0, 0, 0, 0.45);
 }
 
-/* Inner Arena inside the 4 Tile Walls: Rivers + Center Compass */
 .arena-inner {
   grid-column: 2;
   grid-row: 2;
@@ -478,13 +543,13 @@ html, body {
   align-items: center;
   justify-items: center;
   gap: 8px;
-  padding: 6px;
+  padding: 4px;
+  min-height: 0;
 }
 
-/* Authentic 6-tile-per-row Mahjong Rivers */
 .river {
   display: grid;
-  grid-template-columns: repeat(6, 30px);
+  grid-template-columns: repeat(6, var(--tile-xs-w));
   gap: 3px;
   align-content: start;
   justify-content: center;
@@ -495,22 +560,21 @@ html, body {
 .river-west  {
   grid-column: 1;
   grid-row: 2;
-  grid-template-columns: repeat(4, 30px);
+  grid-template-columns: repeat(4, var(--tile-xs-w));
   justify-self: end;
 }
 .river-east  {
   grid-column: 3;
   grid-row: 2;
-  grid-template-columns: repeat(4, 30px);
+  grid-template-columns: repeat(4, var(--tile-xs-w));
   justify-self: start;
 }
 
-/* Center Mahjong Compass Hub */
 .compass-hub {
   grid-column: 2;
   grid-row: 2;
-  min-width: 158px;
-  padding: 10px 16px;
+  min-width: 150px;
+  padding: 9px 15px;
   border-radius: 14px;
   background: radial-gradient(circle at 50% 30%, rgba(20, 56, 44, 0.92), rgba(7, 22, 17, 0.94));
   border: 2px solid rgba(215, 176, 98, 0.45);
@@ -532,7 +596,7 @@ html, body {
 
 .wall-counter {
   font-family: "Noto Serif SC", serif;
-  font-size: 1.7rem;
+  font-size: 1.65rem;
   font-weight: 800;
   color: var(--gold-bright);
   line-height: 1.05;
@@ -546,7 +610,7 @@ html, body {
 }
 
 .turn-status-pill {
-  margin-top: 6px;
+  margin-top: 5px;
   padding: 2px 8px;
   border-radius: 999px;
   background: rgba(242, 207, 126, 0.14);
@@ -557,8 +621,8 @@ html, body {
 }
 
 .offered-spotlight {
-  margin-top: 7px;
-  padding-top: 7px;
+  margin-top: 6px;
+  padding-top: 6px;
   border-top: 1px solid rgba(210, 172, 96, 0.25);
   display: flex;
   flex-direction: column;
@@ -573,10 +637,10 @@ html, body {
 }
 
 /* ==========================================================================
-   South Human Hand & Tactile Game Action Bar
+   South Human Hand, Same-Tile Selection Hint & Action Bar
    ========================================================================== */
 
-.action-bar {
+.south-prompts-row {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -585,30 +649,85 @@ html, body {
   flex-wrap: wrap;
 }
 
+.selection-hint-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(8, 25, 22, 0.9);
+  border: 1px solid rgba(56, 232, 255, 0.55);
+  color: #dffaff;
+  font-size: 0.78rem;
+  font-weight: 500;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 12px rgba(56, 232, 255, 0.2);
+  white-space: nowrap;
+}
+
+.selection-hint-pill strong {
+  color: #fff5cc;
+  font-weight: 800;
+}
+
+.hint-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--glow-same);
+  box-shadow: 0 0 8px var(--glow-same);
+}
+
+.pill-discard-btn {
+  margin-left: 4px;
+  padding: 2px 10px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ecc97b 0%, #bd8e39 100%);
+  color: #1c1005;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.pill-discard-btn:hover {
+  filter: brightness(1.1);
+}
+
+.action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
 .action-btn {
   border: none;
   border-radius: 10px;
-  padding: 8px 20px;
+  padding: 7px 19px;
   font-family: "Noto Serif SC", serif;
-  font-size: 0.98rem;
+  font-size: 0.96rem;
   font-weight: 800;
   cursor: pointer;
+  touch-action: manipulation;
   letter-spacing: 0.08em;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transition: transform 0.14s ease, filter 0.15s ease;
-  animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .action-btn:hover {
-  transform: translateY(-3px) scale(1.04);
-  filter: brightness(1.1);
+  transform: translateY(-2px) scale(1.03);
+  filter: brightness(1.08);
 }
 
 .action-btn--hu {
   background: linear-gradient(180deg, #e7423a 0%, #9b1612 100%);
   color: #fff6dc;
   border: 1px solid #f7b07c;
-  box-shadow: 0 0 22px rgba(231, 66, 58, 0.65);
+  box-shadow: 0 0 18px rgba(231, 66, 58, 0.55);
 }
 
 .action-btn--kong {
@@ -618,13 +737,13 @@ html, body {
 }
 
 .action-btn--meld {
-  background: linear-gradient(180deg, #27a373 0%, #136345 100%);
+  background: linear-gradient(180deg, #27996d 0%, #135f42 100%);
   color: #fff;
-  border: 1px solid rgba(167, 243, 208, 0.5);
+  border: 1px solid rgba(167, 243, 208, 0.45);
 }
 
 .action-btn--pass {
-  background: rgba(18, 32, 27, 0.85);
+  background: rgba(18, 32, 27, 0.88);
   color: #cdd8d2;
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
@@ -633,22 +752,23 @@ html, body {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 14px;
-  flex-wrap: wrap;
+  gap: 12px;
+  flex-wrap: nowrap;
+  max-width: 100%;
 }
 
 .human-hand {
   display: flex;
   align-items: flex-end;
-  gap: 4px;
-  padding: 6px 12px 4px;
+  gap: 3.5px;
+  padding: 6px 10px 4px;
   border-radius: 14px;
-  background: linear-gradient(180deg, rgba(4, 15, 11, 0.18), rgba(4, 15, 11, 0.5));
+  background: linear-gradient(180deg, rgba(4, 15, 11, 0.16), rgba(4, 15, 11, 0.48));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 /* ==========================================================================
-   Authentic 3D Porcelain & Emerald Jade Mahjong Tiles
+   Authentic Chinese Carved-Ivory 3D Mahjong Tiles
    ========================================================================== */
 
 .mj-tile {
@@ -656,72 +776,78 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, var(--porcelain-top) 0%, var(--porcelain-mid) 78%, var(--porcelain-bot) 100%);
-  border: 1px solid #d4c8ae;
-  border-radius: 7px;
+  background: linear-gradient(175deg, var(--ivory-top) 0%, var(--ivory-mid) 66%, var(--ivory-bot) 100%);
+  border: 1px solid #cfc0a2;
+  border-radius: 8px;
   padding: 1px;
   user-select: none;
   flex-shrink: 0;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+  touch-action: manipulation;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
 .tile-face-gloss {
   position: absolute;
   inset: 1px 2px auto 2px;
-  height: 36%;
-  border-radius: 5px 5px 10px 10px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0));
+  height: 32%;
+  border-radius: 6px 6px 12px 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0));
   pointer-events: none;
 }
 
 /* Lying 3D tiles (rivers & melds) */
 .mj-tile--xs {
-  width: 29px;
-  height: 39px;
-  border-radius: 4px;
+  width: var(--tile-xs-w);
+  height: var(--tile-xs-h);
+  border-radius: 5px;
   box-shadow:
-    0 2px 0 #cfc3a8,
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 0 #cbbda0,
     0 4px 0 var(--jade-mid),
     0 6px 8px rgba(0, 0, 0, 0.48);
 }
 
 .mj-tile--sm {
-  width: 36px;
-  height: 49px;
-  border-radius: 5px;
+  width: var(--tile-sm-w);
+  height: var(--tile-sm-h);
+  border-radius: 6px;
   box-shadow:
-    0 2px 0 #cfc3a8,
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 2.5px 0 #cbbda0,
     0 5px 0 var(--jade-mid),
     0 8px 11px rgba(0, 0, 0, 0.48);
 }
 
 .mj-tile--md {
-  width: 46px;
-  height: 62px;
+  width: 48px;
+  height: 64px;
+  border-radius: 8px;
   box-shadow:
-    0 3px 0 #cfc3a8,
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    0 3px 0 #cbbda0,
     0 6px 0 var(--jade-mid),
     0 10px 14px rgba(0, 0, 0, 0.5);
 }
 
-/* Grand Standing 3D Human Hand Tiles (with top emerald rim + bottom porcelain bevel!) */
+/* Plump Standing Chinese 3D Hand Tiles (sculpted jade back lip + carved ivory well!) */
 .mj-tile--lg {
-  width: 52px;
-  height: 72px;
-  border-radius: 8px;
-  border-top: 5px solid var(--jade-top);
+  width: var(--tile-lg-w);
+  height: var(--tile-lg-h);
+  border-radius: 9px;
+  border-top: 6px solid var(--jade-top);
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.9),
-    0 3px 0 #d5c9ae,
-    0 6px 0 #9f9277,
-    0 11px 18px rgba(0, 0, 0, 0.58);
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1.5px rgba(214, 195, 158, 0.35),
+    0 3px 0 #d2c3a4,
+    0 6px 0 #9d8e70,
+    0 11px 18px rgba(0, 0, 0, 0.56);
 }
 
 /* Standing 3D North Opponent Tile Back */
 .mj-tile--stand-north {
   width: 26px;
   height: 36px;
-  background: linear-gradient(180deg, #ece3cf 0%, #d8ccb2 22%, var(--jade-top) 25%, var(--jade-mid) 78%, var(--jade-deep) 100%);
+  background: linear-gradient(180deg, #efe6d4 0%, #d8ccb2 22%, var(--jade-top) 26%, var(--jade-mid) 78%, var(--jade-deep) 100%);
   border: 1px solid #0e4a34;
   border-radius: 5px;
   box-shadow: 0 5px 9px rgba(0, 0, 0, 0.52);
@@ -731,7 +857,7 @@ html, body {
 .mj-tile--stand-side {
   width: 24px;
   height: 29px;
-  background: linear-gradient(90deg, var(--jade-deep) 0%, var(--jade-top) 55%, #ebe2ce 60%, #d4c6a8 100%);
+  background: linear-gradient(90deg, var(--jade-deep) 0%, var(--jade-top) 54%, #efe6d4 60%, #d4c6a8 100%);
   border: 1px solid #0c412d;
   border-radius: 4px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
@@ -756,16 +882,19 @@ html, body {
   display: block;
 }
 
+/* Traditional Subtle Crimson Seal Stamp for 2/5/8 将牌 */
 .badge-258 {
   position: absolute;
   top: 2px;
   right: 2px;
+  font-family: "Noto Serif SC", serif;
   font-size: 9px;
   line-height: 1;
-  padding: 1px 2.5px;
-  border-radius: 3px;
-  background: rgba(202, 152, 54, 0.2);
-  color: #9e6b13;
+  padding: 1px 2px;
+  border-radius: 2.5px;
+  background: rgba(196, 30, 30, 0.13);
+  border: 0.7px solid rgba(196, 30, 30, 0.42);
+  color: #a61b1b;
   font-weight: 800;
   pointer-events: none;
 }
@@ -774,29 +903,67 @@ html, body {
   cursor: pointer;
 }
 
-.mj-tile--playable:hover {
-  transform: translateY(-14px) scale(1.03);
+@media (hover: hover) {
+  .mj-tile--playable:hover:not(.mj-tile--selected) {
+    transform: translateY(-9px);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.95),
+      0 0 0 2px rgba(242, 207, 126, 0.85),
+      0 5px 0 #d2c3a4,
+      0 14px 22px rgba(0, 0, 0, 0.62);
+    z-index: 8;
+  }
+}
+
+/* Selected Hand Tile (lifted, ready to discard on 2nd tap/click!) */
+.mj-tile--selected {
+  transform: translateY(-13px) scale(1.03) !important;
+  border-color: var(--glow-same) !important;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.95),
-    0 0 0 2px var(--gold-bright),
-    0 5px 0 #d5c9ae,
-    0 18px 26px rgba(0, 0, 0, 0.65);
-  z-index: 10;
+    inset 0 2px 0 rgba(255, 255, 255, 0.98),
+    0 0 0 2.5px var(--glow-same),
+    0 0 18px rgba(56, 232, 255, 0.6),
+    0 5px 0 #d2c3a4,
+    0 18px 24px rgba(0, 0, 0, 0.65) !important;
+  z-index: 14 !important;
+}
+
+/* Invisible bottom hit-zone extension so double-tap in the exact same spot never misses! */
+.mj-tile--selected::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: -16px;
+  height: 18px;
+}
+
+/* Luminous Glowing Border on Matching Discards / Melds Across the Table! */
+.mj-tile--same-match {
+  position: relative;
+  z-index: 12 !important;
+  border-color: var(--glow-same) !important;
+  transform: translateY(-3px) scale(1.1);
+  box-shadow:
+    0 0 0 2.5px var(--glow-same),
+    0 0 14px 3px var(--glow-same-soft),
+    0 4px 10px rgba(0, 0, 0, 0.65) !important;
+  animation: sameTilePulse 1.15s ease-in-out infinite;
 }
 
 .mj-tile--drawn {
-  margin-left: 16px;
+  margin-left: 14px;
   animation: drawDrop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mj-tile--recommended {
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.9),
+    inset 0 2px 0 rgba(255, 255, 255, 0.92),
     0 0 0 2.5px #34d399,
-    0 3px 0 #d5c9ae,
-    0 6px 0 #9f9277,
-    0 12px 22px rgba(16, 185, 129, 0.45);
-  transform: translateY(-6px);
+    0 3px 0 #d2c3a4,
+    0 6px 0 #9d8e70,
+    0 12px 22px rgba(16, 185, 129, 0.42);
+  transform: translateY(-5px);
 }
 
 .mj-tile--chi-highlight {
@@ -808,7 +975,7 @@ html, body {
   animation: discardSlam 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   box-shadow:
     0 0 0 2px var(--gold-bright),
-    0 2px 0 #cfc3a8,
+    0 2px 0 #cbbda0,
     0 4px 0 var(--jade-mid),
     0 8px 16px rgba(242, 207, 126, 0.45);
 }
@@ -838,7 +1005,7 @@ html, body {
 .tile-danger-bar.danger-high { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
 
 /* ==========================================================================
-   Dramatic Callout VFX Overlay (吃 / 碰 / 开杠 / 补张 / 起手胡 / 胡!)
+   Restrained Callout Overlay (Subtle pill for 吃/碰; Refined badge for 杠/胡)
    ========================================================================== */
 
 .vfx-layer {
@@ -852,44 +1019,75 @@ html, body {
 .vfx-callout {
   position: absolute;
   transform: translate(-50%, -50%);
-  padding: 10px 26px;
-  border-radius: 14px;
-  font-family: "Noto Serif SC", "Kaiti SC", serif;
-  font-size: 2.1rem;
-  font-weight: 900;
-  letter-spacing: 0.14em;
   white-space: nowrap;
-  animation: calloutBurst 0.92s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
 }
 
+/* Understated, non-intrusive pill notice for 吃 / 碰 */
 .vfx-callout--meld {
-  background: radial-gradient(circle, rgba(24, 130, 88, 0.96) 0%, rgba(10, 62, 42, 0.94) 100%);
-  color: #fff6dc;
-  border: 2px solid var(--gold-bright);
-  box-shadow: 0 0 36px rgba(38, 176, 122, 0.72), 0 10px 28px rgba(0, 0, 0, 0.6);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(8, 28, 22, 0.88);
+  color: #f3ecd9;
+  border: 1px solid rgba(215, 178, 102, 0.48);
+  font-family: "Noto Sans SC", sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  animation: subtleFadeNotice 1.1s ease forwards;
 }
 
+.meld-pill-who {
+  color: var(--gold-bright);
+  font-size: 0.78rem;
+}
+
+.meld-pill-tile {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff6dc;
+  font-size: 0.8rem;
+}
+
+/* Refined moderate callout for 开杠 / 补张 / 起手胡 */
 .vfx-callout--kong,
 .vfx-callout--gold {
-  background: radial-gradient(circle, #f3ce74 0%, #b57b1b 100%);
-  color: #211003;
-  border: 2px solid #fff5d1;
-  box-shadow: 0 0 44px rgba(243, 206, 116, 0.85), 0 12px 30px rgba(0, 0, 0, 0.6);
+  padding: 8px 22px;
+  border-radius: 12px;
+  font-family: "Noto Serif SC", serif;
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  background: linear-gradient(180deg, rgba(235, 198, 110, 0.94), rgba(176, 122, 34, 0.94));
+  color: #201003;
+  border: 1.5px solid #fff0c4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  animation: calloutBurst 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* Celebratory Hu callout */
 .vfx-callout--hu {
-  font-size: 3.1rem;
-  padding: 14px 40px;
-  background: radial-gradient(circle, #e53935 0%, #8e110d 100%);
+  padding: 12px 34px;
+  border-radius: 14px;
+  font-family: "Noto Serif SC", serif;
+  font-size: 2.5rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  background: radial-gradient(circle, rgba(215, 48, 44, 0.96) 0%, rgba(132, 16, 14, 0.96) 100%);
   color: #fff4c8;
-  border: 3px solid var(--gold-bright);
-  box-shadow: 0 0 65px rgba(235, 58, 52, 0.9), 0 16px 40px rgba(0, 0, 0, 0.7);
+  border: 2px solid var(--gold-bright);
+  box-shadow: 0 0 42px rgba(215, 48, 44, 0.65), 0 12px 32px rgba(0, 0, 0, 0.65);
+  animation: calloutBurst 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .vfx-sub {
   display: block;
   font-family: "Noto Sans SC", sans-serif;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   letter-spacing: 0.04em;
   font-weight: 600;
   text-align: center;
@@ -897,11 +1095,10 @@ html, body {
   opacity: 0.92;
 }
 
-/* Seat anchor positions for VFX */
-.vfx-pos-0 { left: 50%; top: 74%; }
-.vfx-pos-1 { left: 78%; top: 48%; }
-.vfx-pos-2 { left: 50%; top: 22%; }
-.vfx-pos-3 { left: 22%; top: 48%; }
+.vfx-pos-0 { left: 50%; top: 72%; }
+.vfx-pos-1 { left: 79%; top: 48%; }
+.vfx-pos-2 { left: 50%; top: 21%; }
+.vfx-pos-3 { left: 21%; top: 48%; }
 .vfx-pos-center { left: 50%; top: 48%; }
 
 /* ==========================================================================
@@ -1075,10 +1272,11 @@ html, body {
    ========================================================================== */
 
 .drill-workspace {
-  height: calc(100vh - 54px);
+  height: calc(100dvh - 54px);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: radial-gradient(circle at 50% 0%, #1c130d 0%, #0a100d 100%);
-  padding: 18px 26px 40px;
+  padding: 18px 22px 44px;
 }
 
 .drill-container {
@@ -1111,6 +1309,7 @@ html, body {
   border-radius: 999px;
   font-size: 0.82rem;
   cursor: pointer;
+  touch-action: manipulation;
   transition: all 0.16s ease;
 }
 
@@ -1122,12 +1321,14 @@ html, body {
 
 .drill-board {
   border-radius: 18px;
-  padding: 22px 26px;
+  padding: 20px 22px;
   background:
     radial-gradient(ellipse at 50% 40%, rgba(25, 98, 74, 0.22), rgba(4, 18, 13, 0.5)),
     url("/static/assets/table_felt.jpg") center / cover no-repeat;
   border: 8px solid var(--rail-mahogany-mid);
   box-shadow: inset 0 0 0 1px var(--gold-dim), 0 18px 42px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
 }
 
 .drill-header {
@@ -1136,12 +1337,13 @@ html, body {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 8px;
+  flex-wrap: wrap;
 }
 
 .drill-header h2 {
   margin: 0;
   font-family: "Noto Serif SC", serif;
-  font-size: 1.24rem;
+  font-size: 1.2rem;
   color: var(--gold-bright);
 }
 
@@ -1156,7 +1358,7 @@ html, body {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .drill-opp-box {
@@ -1196,7 +1398,7 @@ html, body {
   align-items: center;
   justify-content: center;
   z-index: 100;
-  padding: 20px;
+  padding: 16px;
 }
 
 .modal-card {
@@ -1207,9 +1409,9 @@ html, body {
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
   width: 100%;
   max-width: 560px;
-  max-height: 88vh;
+  max-height: 88dvh;
   overflow-y: auto;
-  padding: 22px 24px;
+  padding: 20px 22px;
 }
 
 .modal-card--wide {
@@ -1219,11 +1421,12 @@ html, body {
 .modal-title {
   margin: 0 0 10px;
   font-family: "Noto Serif SC", serif;
-  font-size: 1.24rem;
+  font-size: 1.2rem;
   color: var(--gold-bright);
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .modal-actions {
@@ -1244,24 +1447,25 @@ html, body {
   background: rgba(7, 18, 14, 0.72);
   border: 1px solid var(--hud-border);
   border-radius: 10px;
-  padding: 10px;
+  padding: 10px 6px;
   text-align: center;
 }
 
 .kpi-num {
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 800;
   color: var(--gold-bright);
 }
 
 .kpi-lbl {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   color: var(--hud-muted);
 }
 
 .niao-strip {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
   padding: 10px 12px;
   border-radius: 10px;
@@ -1271,17 +1475,17 @@ html, body {
 }
 
 /* ==========================================================================
-   Keyframe Animations
+   Keyframe Animations & Dark-Jade Scrollbars
    ========================================================================== */
 
 @keyframes drawDrop {
-  0%   { transform: translateY(-28px) scale(1.06); opacity: 0.2; }
+  0%   { transform: translateY(-24px) scale(1.05); opacity: 0.25; }
   100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 
 @keyframes discardSlam {
-  0%   { transform: scale(1.32) translateY(-10px); opacity: 0.4; }
-  70%  { transform: scale(0.96) translateY(0); opacity: 1; }
+  0%   { transform: scale(1.26) translateY(-8px); opacity: 0.45; }
+  70%  { transform: scale(0.97) translateY(0); opacity: 1; }
   100% { transform: scale(1) translateY(0); opacity: 1; }
 }
 
@@ -1290,16 +1494,38 @@ html, body {
   50%      { transform: translate(-50%, -5px); }
 }
 
+@keyframes sameTilePulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2.5px var(--glow-same),
+      0 0 12px 2px rgba(56, 232, 255, 0.55),
+      0 4px 10px rgba(0, 0, 0, 0.65);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px #8cf3ff,
+      0 0 20px 5px rgba(56, 232, 255, 0.85),
+      0 6px 14px rgba(0, 0, 0, 0.7);
+  }
+}
+
+@keyframes subtleFadeNotice {
+  0%   { transform: translate(-50%, -44%); opacity: 0; }
+  16%  { transform: translate(-50%, -50%); opacity: 1; }
+  78%  { transform: translate(-50%, -50%); opacity: 1; }
+  100% { transform: translate(-50%, -56%); opacity: 0; }
+}
+
 @keyframes calloutBurst {
-  0%   { transform: translate(-50%, -50%) scale(0.45); opacity: 0; }
-  22%  { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+  0%   { transform: translate(-50%, -50%) scale(0.75); opacity: 0; }
+  22%  { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
   36%  { transform: translate(-50%, -50%) scale(1.0); opacity: 1; }
   80%  { transform: translate(-50%, -50%) scale(1.0); opacity: 1; }
-  100% { transform: translate(-50%, -58%) scale(1.06); opacity: 0; }
+  100% { transform: translate(-50%, -56%) scale(1.03); opacity: 0; }
 }
 
 @keyframes popIn {
-  0%   { transform: scale(0.82) translateY(6px); opacity: 0; }
+  0%   { transform: scale(0.86) translateY(5px); opacity: 0; }
   100% { transform: scale(1) translateY(0); opacity: 1; }
 }
 
@@ -1308,7 +1534,6 @@ html, body {
   50%      { opacity: 0.68; }
 }
 
-/* Sleek Dark-Jade Scrollbars */
 .coach-panel,
 .event-feed,
 .drill-workspace,
@@ -1341,21 +1566,216 @@ html, body {
   border-radius: 999px;
 }
 
-.coach-panel::-webkit-scrollbar-thumb:hover,
-.event-feed::-webkit-scrollbar-thumb:hover,
-.drill-workspace::-webkit-scrollbar-thumb:hover,
-.modal-card::-webkit-scrollbar-thumb:hover {
-  background: rgba(242, 207, 126, 0.62);
+/* ==========================================================================
+   iPad Landscape (901px - 1200px): Compact Side-by-Side 3D Table + Coach
+   ========================================================================== */
+
+@media (max-width: 1200px) {
+  :root {
+    --tile-lg-w: 44px;
+    --tile-lg-h: 60px;
+    --tile-sm-w: 32px;
+    --tile-sm-h: 43px;
+    --tile-xs-w: 27px;
+    --tile-xs-h: 35px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr 295px;
+  }
+
+  .mahjong-table {
+    grid-template-rows: 74px 1fr 146px;
+    grid-template-columns: 92px 1fr 92px;
+    border-width: 7px;
+  }
+
+  .mj-tile--stand-north { width: 22px; height: 31px; }
+  .mj-tile--stand-side  { width: 20px; height: 25px; }
+  .wall-edge--north .wall-block,
+  .wall-edge--south .wall-block { width: 17px; height: 12px; }
+  .wall-edge--west .wall-block,
+  .wall-edge--east .wall-block  { width: 13px; height: 15px; }
 }
 
-@media (max-width: 1120px) {
-  html, body { overflow: auto; }
+/* ==========================================================================
+   iPad Portrait & Smartphones (<= 1024px): Full-Screen Touch Table + Slide Drawer
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  :root {
+    --tile-lg-w: clamp(23px, 6.2vw, 48px);
+    --tile-lg-h: clamp(35px, 8.6vw, 66px);
+    --tile-sm-w: clamp(20px, 4.4vw, 34px);
+    --tile-sm-h: clamp(28px, 5.8vw, 45px);
+    --tile-xs-w: clamp(19px, 4.1vw, 28px);
+    --tile-xs-h: clamp(26px, 5.4vw, 37px);
+  }
+
+  .top-bar {
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    padding-top: max(6px, env(safe-area-inset-top));
+    gap: 6px;
+  }
+
+  .brand h1 {
+    font-size: 1rem;
+  }
+
+  .top-controls {
+    width: 100%;
+    flex-wrap: wrap;
+    overflow: visible;
+    padding-bottom: 0;
+    gap: 5px;
+  }
+
+  .top-controls .tier-select,
+  .top-controls .toggle-chip,
+  .top-controls .btn {
+    font-size: 0.72rem;
+    padding: 4px 7px;
+  }
+
+  .coach-drawer-toggle {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
   .workspace {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
+    flex: 1;
     height: auto;
-    overflow: visible;
+    min-height: 0;
   }
-  .mahjong-table { min-height: 600px; }
-  .coach-panel { border-left: none; border-top: 1px solid var(--hud-border); }
+
+  .table-stage {
+    padding: 5px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+
+  .mahjong-table {
+    border-radius: 14px;
+    border-width: 5px;
+    grid-template-rows: 62px 1fr 126px;
+    grid-template-columns: 56px 1fr 56px;
+    padding: 6px;
+    gap: 2px;
+  }
+
+  .mj-tile--lg {
+    border-top-width: 4px;
+    border-radius: 6px;
+  }
+
+  .mj-tile--drawn {
+    margin-left: 6px;
+  }
+
+  .human-hand {
+    gap: 2px;
+    padding: 4px 6px 3px;
+  }
+
+  .mj-tile--stand-north { width: 17px; height: 24px; }
+  .mj-tile--stand-side  { width: 15px; height: 20px; }
+  .rack-side .mj-tile--stand-side { margin-top: -8px; }
+
+  .table-center {
+    grid-template-rows: 16px 1fr 16px;
+    grid-template-columns: 16px 1fr 16px;
+  }
+
+  .wall-edge--north .wall-block,
+  .wall-edge--south .wall-block { width: 12px; height: 9px; }
+  .wall-edge--west .wall-block,
+  .wall-edge--east .wall-block  { width: 10px; height: 11px; }
+
+  .compass-hub {
+    min-width: 108px;
+    padding: 6px 8px;
+    border-radius: 10px;
+  }
+
+  .wall-counter { font-size: 1.25rem; }
+  .wall-label, .turn-status-pill { font-size: 0.65rem; }
+
+  .river-west,
+  .river-east {
+    grid-template-columns: repeat(3, var(--tile-xs-w));
+  }
+
+  .selection-hint-pill {
+    font-size: 0.72rem;
+    padding: 4px 10px;
+  }
+
+  .action-btn {
+    padding: 6px 13px;
+    font-size: 0.86rem;
+  }
+
+  /* Slide-Over Coach Drawer */
+  .coach-drawer-header {
+    display: flex;
+  }
+
+  .coach-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 10, 8, 0.65);
+    backdrop-filter: blur(3px);
+    z-index: 48;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+
+  .coach-backdrop.coach-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .coach-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(360px, 88vw);
+    z-index: 50;
+    transform: translateX(102%);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: -12px 0 36px rgba(0, 0, 0, 0.7);
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .coach-panel.coach-open {
+    transform: translateX(0);
+  }
+
+  /* Drill Studio Touch Layout */
+  .drill-workspace {
+    height: calc(100dvh - 86px);
+    padding: 12px 10px 36px;
+  }
+
+  .drill-board {
+    padding: 14px 10px;
+    border-width: 5px;
+  }
+
+  .drill-opponents {
+    grid-template-columns: 1fr;
+  }
+
+  .review-kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }

@@ -2,9 +2,13 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>长沙麻将训练器 · 3D 雀楼牌桌与私人 AI 教练</title>
-  <meta name="description" content="精通长沙麻将 v1.0 规则的 3D 交互式牌桌、待摸牌山、真人节奏播报、五路向听教练与何切专项特训平台。" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>长沙麻将训练器 · 中式 3D 雀楼牌桌与私人 AI 教练</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23117a4b'/><rect x='4' y='5' width='24' height='22' rx='4' fill='%23fffdf5'/><text x='16' y='23' text-anchor='middle' font-size='18' font-weight='900' fill='%23c61b1b'>萬</text></svg>" />
+  <meta name="description" content="精通长沙麻将 v1.0 规则的中式 3D 交互式牌桌、待摸牌山、同牌高亮、真人节奏出牌与 iPad/手机触屏兼容的私人 AI 教练。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
@@ -18,17 +22,18 @@
     </div>
 
     <nav class="mode-tabs" aria-label="训练模式切换">
-      <button id="tab-sparring" class="mode-tab active" type="button">实战陪练牌桌</button>
-      <button id="tab-drill" class="mode-tab" type="button">何切专项特训</button>
+      <button id="tab-sparring" class="mode-tab active" type="button">实战牌桌</button>
+      <button id="tab-drill" class="mode-tab" type="button">何切特训</button>
     </nav>
 
     <div class="top-controls" id="sparring-controls">
       <select id="tier-select" class="tier-select" title="选择对手 AI 等级"></select>
       <select id="speed-select" class="tier-select" title="调节 AI 出牌节奏">
-        <option value="1" selected>1x 真人节奏</option>
-        <option value="2">2x 流畅节奏</option>
+        <option value="0.7">慢速观摩</option>
+        <option value="1" selected>真人节奏</option>
+        <option value="2">快速对弈</option>
       </select>
-      <label class="toggle-chip" title="开启或关闭麻将打牌与吃碰杠胡音效">
+      <label class="toggle-chip" title="开启或关闭麻将打牌音效">
         <input id="chk-sound" type="checkbox" checked />
         音效
       </label>
@@ -38,18 +43,22 @@
       </label>
       <label class="toggle-chip" title="实时显示 TOP-3 推荐出牌与牌面放铳风险热力条">
         <input id="chk-hint" type="checkbox" checked />
-        实时提示
+        提示
       </label>
       <button id="btn-undo" class="btn btn-ghost" type="button" disabled>悔棋</button>
       <button id="btn-new-game" class="btn btn-gold" type="button">开新局</button>
+      <button id="btn-toggle-coach" class="btn btn-primary coach-drawer-toggle" type="button" aria-label="打开 AI 教练面板">
+        <span id="coach-toggle-dot" class="coach-dot coach-dot--green"></span>
+        AI教练
+      </button>
     </div>
   </header>
 
   <!-- ==================== 模式一：3D 实战陪练牌桌 ==================== -->
   <main id="view-sparring" class="workspace">
     <section class="table-stage" aria-label="长沙麻将 3D 交互式牌桌">
-      <div class="mahjong-table">
-        <!-- Dramatic Callout VFX Layer (吃 / 碰 / 开杠 / 补张 / 起手胡 / 胡!) -->
+      <div id="mahjong-table" class="mahjong-table">
+        <!-- Restrained Callout Overlay (吃 / 碰 / 开杠 / 补张 / 起手胡 / 胡!) -->
         <div id="vfx-layer" class="vfx-layer" aria-live="polite"></div>
 
         <!-- North (Seat 2) -->
@@ -109,7 +118,10 @@
 
         <!-- South (Seat 0 - Human Player) -->
         <div class="seat-south">
-          <div id="action-bar" class="action-bar"></div>
+          <div class="south-prompts-row">
+            <div id="selection-hint-pill" class="selection-hint-pill view-hidden"></div>
+            <div id="action-bar" class="action-bar"></div>
+          </div>
           <div class="human-area">
             <div id="hand-0" class="human-hand" aria-label="你的手牌"></div>
             <div id="melds-0" class="opp-melds"></div>
@@ -119,8 +131,16 @@
       </div>
     </section>
 
+    <!-- Slide-over backdrop for iPad/Mobile Coach Drawer -->
+    <div id="coach-backdrop" class="coach-backdrop" aria-hidden="true"></div>
+
     <!-- Right Dark-Jade Tactical Coach Drawer -->
-    <aside class="coach-panel" aria-label="AI 私人教练分析面板">
+    <aside id="coach-panel" class="coach-panel" aria-label="AI 私人教练分析面板">
+      <div class="coach-drawer-header">
+        <strong>AI 私人教练面板</strong>
+        <button id="btn-close-coach" class="btn btn-ghost" type="button">收起</button>
+      </div>
+
       <div class="coach-section">
         <h2 class="section-title">
           五路并行向听数
@@ -134,8 +154,8 @@
           上一手教练评分
           <span id="last-grade-badge" class="grade-badge grade-green">等待出牌</span>
         </h2>
-        <p id="coach-explanation" class="coach-text">点击下方 3D 手牌即可出牌；AI 对手将按真实人类节奏逐家摸打，吃/碰/杠/胡均有动效与音效反馈。</p>
-        <div id="coach-tip" class="coach-tip">提示：牌面右上「将」字标注 2/5/8 将牌；开启「实时提示」可查看绿框推荐牌与牌底红色放铳风险条。</div>
+        <p id="coach-explanation" class="coach-text">点一下手牌即可选中并高亮全场已打出的相同牌，再点一次打出；电脑和手机/iPad 触屏均可顺滑操作。</p>
+        <div id="coach-tip" class="coach-tip">提示：牌面右上「将」字标注 2/5/8 将牌；开启「提示」可查看绿框推荐牌与放铳风险条。</div>
       </div>
 
       <div id="hint-section" class="coach-section">
@@ -179,6 +199,7 @@
 
         <div id="drill-opponents" class="drill-opponents"></div>
 
+        <div id="drill-selection-hint" class="selection-hint-pill view-hidden" style="margin:0 auto 8px;"></div>
         <div id="drill-special-actions" class="action-bar" style="margin-bottom:10px;"></div>
         <div class="human-area">
           <div id="drill-hand" class="human-hand"></div>
@@ -187,8 +208,8 @@
       </div>
 
       <div id="drill-result" class="drill-result-card view-hidden">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-          <div style="display:flex;align-items:center;gap:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <span id="drill-grade-badge" class="grade-badge"></span>
             <strong id="drill-compare-title"></strong>
           </div>

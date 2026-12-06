@@ -28,6 +28,12 @@ const appState = {
   playbackToken: 0,
   latestDiscardSeat: -1,
   chiPreviewTiles: new Set(),
+  // Two-step select-then-discard & table-wide same-tile highlighting
+  selectedHandIndex: null,
+  selectedTileId: null,
+  selectedActId: null,
+  drillSelectedIndex: null,
+  drillSelectedTileId: null,
 };
 
 // DOM references
@@ -44,7 +50,14 @@ const chkIntercept = document.getElementById("chk-intercept");
 const chkHint = document.getElementById("chk-hint");
 const btnUndo = document.getElementById("btn-undo");
 const btnNewGame = document.getElementById("btn-new-game");
+const btnToggleCoach = document.getElementById("btn-toggle-coach");
+const btnCloseCoach = document.getElementById("btn-close-coach");
+const coachPanel = document.getElementById("coach-panel");
+const coachBackdrop = document.getElementById("coach-backdrop");
+const coachToggleDot = document.getElementById("coach-toggle-dot");
 const vfxLayer = document.getElementById("vfx-layer");
+const selectionHintPill = document.getElementById("selection-hint-pill");
+const drillSelectionHint = document.getElementById("drill-selection-hint");
 
 const modalBlunder = document.getElementById("modal-blunder");
 const modalReview = document.getElementById("modal-review");
@@ -89,7 +102,21 @@ async function init() {
   await startNewGame();
 }
 
+function setCoachDrawerOpen(open) {
+  coachPanel.classList.toggle("coach-open", open);
+  coachBackdrop.classList.toggle("coach-open", open);
+}
+
 function bindEvents() {
+  // Unlock Web Audio cleanly on first touch/pointer (iOS/iPad Safari)
+  const unlockOnce = () => {
+    soundFX.unlock();
+    window.removeEventListener("pointerdown", unlockOnce);
+    window.removeEventListener("touchstart", unlockOnce);
+  };
+  window.addEventListener("pointerdown", unlockOnce, { passive: true });
+  window.addEventListener("touchstart", unlockOnce, { passive: true });
+
   tabSparring.addEventListener("click", () => switchMode("sparring"));
   tabDrill.addEventListener("click", () => switchMode("drill"));
 
@@ -99,10 +126,44 @@ function bindEvents() {
 
   btnNewGame.addEventListener("click", () => {
     appState.dealer = (appState.dealer + 1) % 4;
+    setCoachDrawerOpen(false);
     startNewGame();
   });
 
   btnUndo.addEventListener("click", handleUndo);
+
+  // Mobile / iPad Coach Drawer toggle
+  if (btnToggleCoach) {
+    btnToggleCoach.addEventListener("click", () => {
+      setCoachDrawerOpen(!coachPanel.classList.contains("coach-open"));
+    });
+  }
+  if (btnCloseCoach) {
+    btnCloseCoach.addEventListener("click", () => setCoachDrawerOpen(false));
+  }
+  if (coachBackdrop) {
+    coachBackdrop.addEventListener("click", () => setCoachDrawerOpen(false));
+  }
+
+  // Click/tap empty felt to clear selected tile & same-tile highlight
+  const tableEl = document.getElementById("mahjong-table");
+  if (tableEl) {
+    tableEl.addEventListener("click", (e) => {
+      if (e.target.closest("#hand-0, #action-bar, #selection-hint-pill, button")) return;
+      if (appState.selectedHandIndex !== null) {
+        clearHandSelection();
+      }
+    });
+  }
+  const drillBoard = document.querySelector(".drill-board");
+  if (drillBoard) {
+    drillBoard.addEventListener("click", (e) => {
+      if (e.target.closest("#drill-hand, #drill-special-actions, #drill-selection-hint, button")) return;
+      if (appState.drillSelectedIndex !== null) {
+        clearDrillSelection();
+      }
+    });
+  }
 
   chkHint.addEventListener("change", async () => {
     if (!appState.sessionId || !appState.gameState) return;
@@ -164,6 +225,9 @@ function bindEvents() {
 
 function switchMode(mode) {
   appState.mode = mode;
+  clearHandSelection();
+  clearDrillSelection();
+  setCoachDrawerOpen(false);
   tabSparring.classList.toggle("active", mode === "sparring");
   tabDrill.classList.toggle("active", mode === "drill");
   viewSparring.classList.toggle("view-hidden", mode !== "sparring");
@@ -176,89 +240,223 @@ function switchMode(mode) {
 }
 
 // =========================================================================
-// Dramatic Callout VFX & Human-Paced Timeline Playback
+// Table-Wide Same-Tile Luminous Highlighting (牌河 & 副露同牌发光定位)
+// =========================================================================
+
+function countOwnHandCopies(tileId, scope = "sparring") {
+  if (scope === "drill") {
+    const tiles = appState.currentDrill?.hand_tiles || [];
+    return tiles.filter((x) => x === tileId).length;
+  }
+  const tiles = appState.gameState?.players?.[0]?.hand_tiles || [];
+  return tiles.filter((x) => x === tileId).length;
+}
+
+function applySameTileHighlight(tileId, { scope = "sparring", isSelected = false, isPlayable = false } = {}) {
+  const selectorScope =
+    scope === "drill"
+      ? "#drill-opponents .mj-tile, #drill-melds .mj-tile"
+      : "#river-0 .mj-tile, #river-1 .mj-tile, #river-2 .mj-tile, #river-3 .mj-tile, #melds-0 .mj-tile, #melds-1 .mj-tile, #melds-2 .mj-tile, #melds-3 .mj-tile, #offered-tiles .mj-tile";
+
+  const hintEl = scope === "drill" ? drillSelectionHint : selectionHintPill;
+
+  document.querySelectorAll(selectorScope).forEach((el) => {
+    el.classList.remove("mj-tile--same-match");
+  });
+
+  if (tileId === null || tileId === undefined || tileId < 0) {
+    if (hintEl) hintEl.classList.add("view-hidden");
+    return;
+  }
+
+  let seenCount = 0;
+  document.querySelectorAll(selectorScope).forEach((el) => {
+    if (Number(el.dataset.tileId) === tileId) {
+      el.classList.add("mj-tile--same-match");
+      seenCount++;
+    }
+  });
+
+  if (hintEl) {
+    const ownCount = countOwnHandCopies(tileId, scope);
+    const hiddenLeft = Math.max(0, 4 - seenCount - ownCount);
+    const lbl = tileLabel(tileId);
+    const seenTag = seenCount > 0 ? `牌面已亮 ${seenCount} 张` : "牌面未现（生张）";
+    const actionTip = isSelected && isPlayable ? " · 再点一次打出" : "";
+    hintEl.innerHTML = `<span class="hint-dot"></span><strong>${lbl}</strong> · ${seenTag} · 外余 ${hiddenLeft} 张${actionTip}`;
+    if (isSelected && isPlayable) {
+      const confirmBtn = document.createElement("button");
+      confirmBtn.type = "button";
+      confirmBtn.className = "pill-discard-btn";
+      confirmBtn.textContent = "打出";
+      confirmBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (scope === "drill") {
+          const actId = appState.drillSelectedActId;
+          if (actId !== null && actId !== undefined) {
+            clearDrillSelection();
+            submitDrillAnswer(actId);
+          }
+        } else if (appState.selectedActId !== null && appState.selectedActId !== undefined) {
+          sendPlayerAction(appState.selectedActId);
+        }
+      });
+      hintEl.appendChild(confirmBtn);
+    }
+    hintEl.classList.remove("view-hidden");
+  }
+}
+
+function clearHandSelection() {
+  appState.selectedHandIndex = null;
+  appState.selectedTileId = null;
+  appState.selectedActId = null;
+  document.querySelectorAll("#hand-0 .mj-tile--selected").forEach((el) => {
+    el.classList.remove("mj-tile--selected");
+  });
+  applySameTileHighlight(null, { scope: "sparring" });
+}
+
+function clearDrillSelection() {
+  appState.drillSelectedIndex = null;
+  appState.drillSelectedTileId = null;
+  appState.drillSelectedActId = null;
+  document.querySelectorAll("#drill-hand .mj-tile--selected").forEach((el) => {
+    el.classList.remove("mj-tile--selected");
+  });
+  applySameTileHighlight(null, { scope: "drill" });
+}
+
+// =========================================================================
+// Restrained Meld Callouts & True Human-Paced AI Timeline Playback
 // =========================================================================
 
 function showVfxCallout(text, kind = "meld", seat = -1, subtext = "") {
   const el = document.createElement("div");
   const posClass = seat >= 0 && seat <= 3 && kind !== "hu" ? `vfx-pos-${seat}` : "vfx-pos-center";
   el.className = `vfx-callout vfx-callout--${kind} ${posClass}`;
+
+  if (kind === "meld") {
+    // Understated, crisp pill notice for 吃 / 碰
+    const who = SEAT_SHORT[seat] || "";
+    el.innerHTML = `<span class="meld-pill-who">${who}</span><span>${text}</span>${subtext ? `<span class="meld-pill-tile">${subtext}</span>` : ""}`;
+    vfxLayer.appendChild(el);
+    setTimeout(() => el.remove(), 1150);
+    return;
+  }
+
   el.innerHTML = `${text}${subtext ? `<span class="vfx-sub">${subtext}</span>` : ""}`;
   vfxLayer.appendChild(el);
-  setTimeout(() => el.remove(), 980);
+  setTimeout(() => el.remove(), kind === "hu" ? 1500 : 1200);
+}
+
+function getSpeedProfile() {
+  const spd = Number(speedSelect.value || 1);
+  if (spd <= 0.8) {
+    // 慢速观摩
+    return { humanSettle: 480, aiThink: 480, aiDiscard: 1280, meld: 1650, kong: 1950, hu: 2200 };
+  }
+  if (spd >= 1.8) {
+    // 快速对弈
+    return { humanSettle: 220, aiThink: 150, aiDiscard: 430, meld: 680, kong: 920, hu: 1200 };
+  }
+  // 真人节奏 (default) — comfortable human pace ~1.25s per opponent turn
+  return { humanSettle: 380, aiThink: 340, aiDiscard: 900, meld: 1250, kong: 1600, hu: 1950 };
+}
+
+function highlightThinkingSeat(seat, statusText) {
+  for (let s = 0; s < 4; s++) {
+    const b = document.getElementById(`badge-${s}`);
+    if (b) b.classList.toggle("active-seat", s === seat);
+  }
+  const pill = document.getElementById("turn-status-pill");
+  if (pill && statusText) pill.textContent = statusText;
 }
 
 async function playTimelineFrames(frames, finalState) {
   const token = ++appState.playbackToken;
   appState.playingTimeline = true;
-  const speedMult = Number(speedSelect.value || 1);
-  const baseStepMs = speedMult >= 2 ? 240 : 520;
-  const calloutMs = speedMult >= 2 ? 460 : 880;
+  clearHandSelection();
+  const timing = getSpeedProfile();
 
-  // Disable human interaction briefly while opponents take their turns naturally
   const actionBar = document.getElementById("action-bar");
   actionBar.innerHTML = "";
+  const offeredBox = document.getElementById("offered-box");
+  if (offeredBox) offeredBox.classList.add("view-hidden");
 
-  const liveLogs = [];
-  for (const frame of frames) {
-    if (token !== appState.playbackToken) return;
+  try {
+    for (const frame of frames) {
+      if (token !== appState.playbackToken) return;
 
-    const snap = frame.snapshot;
-    const et = frame.event_type;
-    const seat = frame.seat;
+      const snap = frame.snapshot;
+      const et = frame.event_type;
+      const seat = frame.seat;
 
-    if (et === "discard") {
-      appState.latestDiscardSeat = seat;
-      soundFX.playTileClack(seat === 0 ? 1.05 : 0.92 + seat * 0.05);
-    } else if (et === "hu") {
-      soundFX.playHuFanfare();
-    } else if (frame.callout) {
-      soundFX.playCallout(frame.callout_kind);
-    }
-
-    // Update intermediate 3D board & physical tile wall!
-    renderBoardSnapshot(snap, {
-      latestDiscardSeat: appState.latestDiscardSeat,
-      statusText:
-        et === "discard"
-          ? `${SEAT_SHORT[seat] || ""} 打出 ${tileLabel(frame.tile)}`
-          : frame.callout
-            ? `${SEAT_SHORT[seat] || ""} ${frame.callout}`
-            : "行牌中...",
-      allowHumanPlay: false,
-      done: false,
-    });
-
-    if (frame.log_text) {
-      liveLogs.push(frame.log_text);
-      prependFeedLine(frame.log_text);
-    }
-
-    if (frame.callout) {
-      let sub = "";
-      if (et === "kong_flip" && frame.flipped && frame.flipped.length > 0) {
-        sub = `摇骰 ${frame.dice.join("+")} 翻出 ${frame.flipped.map(tileLabel).join("、")}`;
-      } else if ((et === "qishou_hu" || et === "zhongtu_sixi") && frame.dice && frame.dice.length > 0) {
-        sub = `摇骰 ${frame.dice.join("、")} 方位翻倍`;
-      } else if (frame.tile !== null && frame.tile !== undefined) {
-        sub = tileLabel(frame.tile);
+      // Give AI opponents a realistic human "thinking / drawing" beat before discarding
+      if (et === "discard" && seat !== 0) {
+        highlightThinkingSeat(seat, `${SEAT_SHORT[seat] || ""} 思考出牌...`);
+        await sleep(timing.aiThink);
+        if (token !== appState.playbackToken) return;
       }
-      showVfxCallout(frame.callout, frame.callout_kind || "meld", seat, sub);
-      await sleep(calloutMs);
-    } else {
-      await sleep(baseStepMs);
+
+      if (et === "discard") {
+        appState.latestDiscardSeat = seat;
+        soundFX.playTileClack(seat === 0 ? 1.04 : 0.92 + seat * 0.04);
+      } else if (et === "hu") {
+        soundFX.playHuFanfare();
+      } else if (frame.callout) {
+        soundFX.playCallout(frame.callout_kind);
+      }
+
+      renderBoardSnapshot(snap, {
+        latestDiscardSeat: appState.latestDiscardSeat,
+        statusText:
+          et === "discard"
+            ? `${SEAT_SHORT[seat] || ""} 打出 ${tileLabel(frame.tile)}`
+            : frame.callout
+              ? `${SEAT_SHORT[seat] || ""} ${frame.callout}`
+              : "行牌中...",
+        allowHumanPlay: false,
+        done: false,
+      });
+
+      if (frame.log_text) {
+        prependFeedLine(frame.log_text);
+      }
+
+      if (frame.callout) {
+        let sub = "";
+        if (et === "kong_flip" && frame.flipped && frame.flipped.length > 0) {
+          sub = `摇骰 ${frame.dice.join("+")} 翻出 ${frame.flipped.map(tileLabel).join("、")}`;
+        } else if ((et === "qishou_hu" || et === "zhongtu_sixi") && frame.dice && frame.dice.length > 0) {
+          sub = `摇骰 ${frame.dice.join("、")} 方位翻倍`;
+        } else if (frame.tile !== null && frame.tile !== undefined) {
+          sub = tileLabel(frame.tile);
+        }
+        const kind = frame.callout_kind || "meld";
+        showVfxCallout(frame.callout, kind, seat, sub);
+        await sleep(kind === "hu" ? timing.hu : kind === "kong" || kind === "gold" ? timing.kong : timing.meld);
+      } else if (et === "discard") {
+        await sleep(seat === 0 ? timing.humanSettle : timing.aiDiscard);
+      } else {
+        await sleep(timing.aiDiscard * 0.65);
+      }
     }
-  }
 
-  if (token !== appState.playbackToken) return;
-  appState.playingTimeline = false;
-  appState.gameState = finalState;
-  renderGame(finalState);
+    if (token !== appState.playbackToken) return;
+    appState.playingTimeline = false;
+    appState.gameState = finalState;
+    renderGame(finalState);
 
-  if (finalState.done) {
-    await sleep(350);
+    if (finalState.done) {
+      await sleep(400);
+      if (token === appState.playbackToken) {
+        openReviewModal(finalState.win_summary);
+      }
+    }
+  } finally {
     if (token === appState.playbackToken) {
-      openReviewModal(finalState.win_summary);
+      appState.playingTimeline = false;
     }
   }
 }
@@ -274,7 +472,7 @@ function prependFeedLine(text) {
   div.className = "event-item";
   div.textContent = text;
   feed.prepend(div);
-  while (feed.children.length > 14) {
+  while (feed.children.length > 16) {
     feed.lastElementChild.remove();
   }
 }
@@ -287,7 +485,9 @@ async function startNewGame() {
   if (appState.busy) return;
   appState.busy = true;
   appState.playbackToken++;
+  appState.playingTimeline = false;
   appState.latestDiscardSeat = -1;
+  clearHandSelection();
   try {
     modalReview.classList.add("view-hidden");
     modalBlunder.classList.add("view-hidden");
@@ -301,7 +501,6 @@ async function startNewGame() {
     appState.gameState = state;
     const frames = state.timeline_frames || [];
     if (frames.length > 0) {
-      // Show initial hand & play opening-hand / opponent opening turns cleanly
       renderGame(state, { hideHumanControls: true });
       appState.busy = false;
       await playTimelineFrames(frames, state);
@@ -309,6 +508,8 @@ async function startNewGame() {
     }
     renderGame(state);
     if (state.done) openReviewModal(state.win_summary);
+  } catch (err) {
+    console.error("startNewGame failed:", err);
   } finally {
     appState.busy = false;
   }
@@ -318,6 +519,7 @@ async function sendPlayerAction(action, force = false) {
   if (appState.busy || appState.playingTimeline || !appState.sessionId) return;
   appState.busy = true;
   appState.chiPreviewTiles.clear();
+  clearHandSelection();
   try {
     const resp = await apiPost("/api/game/action", {
       session_id: appState.sessionId,
@@ -335,7 +537,6 @@ async function sendPlayerAction(action, force = false) {
     const frames = nextState.timeline_frames || [];
     appState.gameState = nextState;
 
-    // Immediately reflect coach grade for the move you just played
     renderCoachPanel(nextState);
 
     if (frames.length > 0) {
@@ -345,6 +546,8 @@ async function sendPlayerAction(action, force = false) {
     }
     renderGame(nextState);
     if (nextState.done) openReviewModal(nextState.win_summary);
+  } catch (err) {
+    console.error("sendPlayerAction failed:", err);
   } finally {
     appState.busy = false;
   }
@@ -356,6 +559,7 @@ async function handleUndo() {
   appState.playingTimeline = false;
   appState.busy = true;
   appState.latestDiscardSeat = -1;
+  clearHandSelection();
   try {
     const resp = await apiPost("/api/game/undo", {
       session_id: appState.sessionId,
@@ -378,7 +582,6 @@ function renderPhysicalWall(wallRemaining, stackSizes = []) {
   document.getElementById("wall-remaining").textContent = String(wallRemaining);
   document.getElementById("wall-stacks-label").textContent = `${totalStacks} 叠`;
 
-  // Distribute remaining stacks visually across the 4 inner walls (up to 14 stacks per side)
   const edges = [
     { el: document.getElementById("wall-north"), max: 14 },
     { el: document.getElementById("wall-east"), max: 10 },
@@ -386,13 +589,12 @@ function renderPhysicalWall(wallRemaining, stackSizes = []) {
     { el: document.getElementById("wall-west"), max: 10 },
   ];
 
-  // Use actual stackSizes array from head -> tail distributed clockwise around the 4 walls
-  const sizes = stackSizes.length > 0
-    ? stackSizes
-    : Array.from({ length: totalStacks }, (_, i) => (i === totalStacks - 1 && wallRemaining % 2 === 1 ? 1 : 2));
+  const sizes =
+    stackSizes.length > 0
+      ? stackSizes
+      : Array.from({ length: totalStacks }, (_, i) => (i === totalStacks - 1 && wallRemaining % 2 === 1 ? 1 : 2));
 
   let cursor = 0;
-  // Proportionally fill active walls so shrinking is visually obvious from the very first draw!
   const capacity = edges.reduce((acc, e) => acc + e.max, 0);
   const displaySizes = sizes.length > capacity ? sizes.slice(sizes.length - capacity) : sizes;
 
@@ -430,7 +632,6 @@ function renderBoardSnapshot(snap, opts = {}) {
     if (p.seat !== 0) {
       renderOpponentHand(document.getElementById(`hand-${p.seat}`), p, !!opts.done);
     } else if (!opts.allowHumanPlay) {
-      // During AI playback, keep human hand visible & non-clickable
       const handEl = document.getElementById("hand-0");
       handEl.innerHTML = "";
       for (const t of p.hand_tiles) {
@@ -447,7 +648,6 @@ function renderGame(st, opts = {}) {
   renderPhysicalWall(st.wall_remaining, st.wall_stack_sizes || []);
   document.getElementById("turn-status-pill").textContent = PHASE_CN[st.phase] || st.phase;
 
-  // Offered spotlight tile (when human can Chi/Peng/Kong/Hu)
   const offeredBox = document.getElementById("offered-box");
   const offeredTilesEl = document.getElementById("offered-tiles");
   if (st.offered_tiles && st.offered_tiles.length > 0 && !st.done && !opts.hideHumanControls) {
@@ -528,12 +728,34 @@ function renderOpponentHand(container, player, revealed) {
   }
 }
 
+function selectHumanHandTile(idx, tileId, playable, actId) {
+  // 2nd click/tap on already-selected playable tile => discard!
+  if (appState.selectedHandIndex === idx && playable && actId !== undefined) {
+    sendPlayerAction(actId);
+    return;
+  }
+
+  // 1st click/tap => lift tile & highlight all matching tiles across rivers & melds!
+  soundFX.playSelectTick();
+  appState.selectedHandIndex = idx;
+  appState.selectedTileId = tileId;
+  appState.selectedActId = playable ? actId : null;
+
+  const tiles = document.querySelectorAll("#hand-0 .mj-tile");
+  tiles.forEach((el, i) => {
+    el.classList.toggle("mj-tile--selected", i === idx);
+  });
+
+  applySameTileHighlight(tileId, { scope: "sparring", isSelected: true, isPlayable: playable });
+}
+
 function renderHumanHandAndActions(st, hideControls = false) {
   const me = st.players[0];
   const handEl = document.getElementById("hand-0");
   const actionBar = document.getElementById("action-bar");
   handEl.innerHTML = "";
   actionBar.innerHTML = "";
+  clearHandSelection();
 
   const legalDiscardMap = new Map();
   const specialActions = [];
@@ -550,7 +772,7 @@ function renderHumanHandAndActions(st, hideControls = false) {
     recTile = recs[0].action;
   }
 
-  const dangerMap = chkHint.checked ? (st.telemetry?.hand_danger || {}) : {};
+  const dangerMap = chkHint.checked ? st.telemetry?.hand_danger || {} : {};
   const drawnTile = st.last_drawn_tile;
   let separatedDrawn = false;
 
@@ -575,13 +797,35 @@ function renderHumanHandAndActions(st, hideControls = false) {
       danger: Number(dangerMap[t] || 0),
       recommended: playable && recTile === t,
       chiPartner: appState.chiPreviewTiles.has(t),
-      onClick: playable ? () => sendPlayerAction(actId) : null,
-      onHover: playable ? () => soundFX.playHoverTick() : null,
+      // Even non-discard turns allow tapping a hand tile to inspect matching tiles on table!
+      onClick: !hideControls ? () => selectHumanHandTile(i, t, playable, actId) : null,
+      onHoverEnter: !hideControls
+        ? () => {
+            if (playable) soundFX.playSelectTick();
+            applySameTileHighlight(t, {
+              scope: "sparring",
+              isSelected: appState.selectedHandIndex === i,
+              isPlayable: playable,
+            });
+          }
+        : null,
+      onHoverLeave: !hideControls
+        ? () => {
+            if (appState.selectedTileId !== null) {
+              applySameTileHighlight(appState.selectedTileId, {
+                scope: "sparring",
+                isSelected: true,
+                isPlayable: appState.selectedActId !== null,
+              });
+            } else {
+              applySameTileHighlight(null, { scope: "sparring" });
+            }
+          }
+        : null,
     });
     handEl.appendChild(tileEl);
   });
 
-  // Render dramatic embossed game action buttons (胡 / 开杠 / 补张 / 碰 / 吃 / 过 / 海底 / 中途四喜)
   const offered = st.offered_tiles && st.offered_tiles.length > 0 ? st.offered_tiles[0] : null;
   for (const sa of specialActions) {
     const btn = document.createElement("button");
@@ -593,18 +837,21 @@ function renderHumanHandAndActions(st, hideControls = false) {
     btn.className = cls;
     btn.textContent = sa.label;
 
-    // Hover preview for 左吃/中吃/右吃 highlights partner tiles in your hand!
     if (offered !== null && (sa.action === 81 || sa.action === 82 || sa.action === 83)) {
       const partners =
-        sa.action === 81 ? [offered + 1, offered + 2]
-        : sa.action === 82 ? [offered - 1, offered + 1]
-        : [offered - 2, offered - 1];
+        sa.action === 81
+          ? [offered + 1, offered + 2]
+          : sa.action === 82
+            ? [offered - 1, offered + 1]
+            : [offered - 2, offered - 1];
       btn.title = `用 ${partners.map(tileLabel).join(" + ")} 吃 ${tileLabel(offered)}`;
-      btn.addEventListener("mouseenter", () => {
-        appState.chiPreviewTiles = new Set(partners);
-        highlightChiInHand();
+      btn.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") {
+          appState.chiPreviewTiles = new Set(partners);
+          highlightChiInHand();
+        }
       });
-      btn.addEventListener("mouseleave", () => {
+      btn.addEventListener("pointerleave", () => {
         appState.chiPreviewTiles.clear();
         highlightChiInHand();
       });
@@ -662,11 +909,17 @@ function renderCoachPanel(st) {
     badge.textContent = `${ev.grade_cn}（EV差 -${ev.ev_loss.toFixed(2)}）`;
     expEl.textContent = ev.explanation;
     tipEl.textContent = ev.coaching_tip;
+    if (coachToggleDot) {
+      coachToggleDot.className = `coach-dot coach-dot--${ev.grade}`;
+    }
   } else {
     badge.className = "grade-badge grade-green";
     badge.textContent = "等待出牌";
-    expEl.textContent = "点击下方 3D 手牌即可出牌；AI 对手将按真实人类节奏逐家摸打，吃/碰/杠/胡均有动效与音效反馈。";
-    tipEl.textContent = "提示：牌面右上「将」字标注 2/5/8 将牌；开启「实时提示」可查看绿框推荐牌与牌底红色放铳风险条。";
+    expEl.textContent = "点一下手牌即可选中并高亮全场已打出的相同牌，再点一次打出；电脑和手机/iPad 触屏均可顺滑操作。";
+    tipEl.textContent = "提示：牌面右上「将」字标注 2/5/8 将牌；开启「提示」可查看绿框推荐牌与放铳风险条。";
+    if (coachToggleDot) {
+      coachToggleDot.className = "coach-dot coach-dot--green";
+    }
   }
 
   const recList = document.getElementById("rec-list");
@@ -773,7 +1026,7 @@ function openReviewModal(summary) {
       row.style.flexDirection = "column";
       row.style.alignItems = "flex-start";
       row.innerHTML = `
-        <div style="display:flex;justify-content:space-between;width:100%;">
+        <div style="display:flex;justify-content:space-between;width:100%;gap:8px;">
           <strong>第 ${b.turn_index} 步（余牌 ${b.wall_remaining}）：你打【${b.chosen_label}】→ 推荐【${b.best_label}】</strong>
           <span class="grade-badge grade-${b.grade}">${b.grade_cn} -${b.ev_loss.toFixed(2)}</span>
         </div>
@@ -787,16 +1040,37 @@ function openReviewModal(summary) {
 }
 
 // =========================================================================
-// Mode 2: Heqie Drill Studio
+// Mode 2: Heqie Drill Studio (Two-step tap-to-select + same-tile highlight)
 // =========================================================================
 
 async function loadNextDrill() {
+  clearDrillSelection();
+  document.getElementById("drill-title").textContent = "正在生成长沙麻将特训牌局...";
   const q = await apiPost("/api/drill/next", { category: appState.drillCategory });
   appState.currentDrill = q;
   renderDrill(q);
 }
 
+function selectDrillHandTile(idx, tileId, actId) {
+  if (appState.drillSelectedIndex === idx && actId !== undefined) {
+    clearDrillSelection();
+    submitDrillAnswer(actId);
+    return;
+  }
+
+  soundFX.playSelectTick();
+  appState.drillSelectedIndex = idx;
+  appState.drillSelectedTileId = tileId;
+  appState.drillSelectedActId = actId ?? null;
+
+  document.querySelectorAll("#drill-hand .mj-tile").forEach((el, i) => {
+    el.classList.toggle("mj-tile--selected", i === idx);
+  });
+  applySameTileHighlight(tileId, { scope: "drill", isSelected: true, isPlayable: actId !== undefined });
+}
+
 function renderDrill(q) {
+  clearDrillSelection();
   document.getElementById("drill-title").textContent = `[${q.category_cn}] ${q.title}`;
   document.getElementById("drill-meta").textContent = `剩余牌墙 ${q.wall_remaining} 张`;
   document.getElementById("drill-desc").textContent = q.scenario_desc;
@@ -846,17 +1120,36 @@ function renderDrill(q) {
 
   const handEl = document.getElementById("drill-hand");
   handEl.innerHTML = "";
-  for (const t of q.hand_tiles) {
+  q.hand_tiles.forEach((t, idx) => {
     const actId = discardMap.get(t);
+    const playable = actId !== undefined;
     handEl.appendChild(
       createTileElement(t, {
         size: "lg",
-        playable: actId !== undefined,
-        onClick: actId !== undefined ? () => submitDrillAnswer(actId) : null,
-        onHover: actId !== undefined ? () => soundFX.playHoverTick() : null,
+        playable,
+        onClick: playable ? () => selectDrillHandTile(idx, t, actId) : null,
+        onHoverEnter: () => {
+          if (playable) soundFX.playSelectTick();
+          applySameTileHighlight(t, {
+            scope: "drill",
+            isSelected: appState.drillSelectedIndex === idx,
+            isPlayable: playable,
+          });
+        },
+        onHoverLeave: () => {
+          if (appState.drillSelectedTileId !== null) {
+            applySameTileHighlight(appState.drillSelectedTileId, {
+              scope: "drill",
+              isSelected: true,
+              isPlayable: true,
+            });
+          } else {
+            applySameTileHighlight(null, { scope: "drill" });
+          }
+        },
       })
     );
-  }
+  });
 }
 
 async function submitDrillAnswer(action) {
