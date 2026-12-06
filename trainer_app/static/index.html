@@ -58,6 +58,81 @@
   <main id="view-sparring" class="workspace">
     <section class="table-stage" aria-label="长沙麻将 3D 交互式牌桌">
       <div id="mahjong-table" class="mahjong-table">
+        <!-- ================= 3D Perspective Tabletop Plane (近大远小透视牌桌) ================= -->
+        <div class="table-3d-viewport">
+          <div class="table-3d-plane">
+            <!-- Decorative Etched Inner Rail & Watermark -->
+            <div class="felt-inlay-frame" aria-hidden="true"></div>
+            <div class="felt-watermark" aria-hidden="true">
+              <span>长沙麻将 v1.0 · 258将</span>
+              <small>物理双层牌山 · 一杠到底</small>
+            </div>
+
+            <!-- North Opponent Hand & Melds (Far Edge on 3D Plane) -->
+            <div class="plane-seat-north">
+              <div id="melds-2" class="opp-melds"></div>
+              <div id="hand-2" class="rack-north"></div>
+            </div>
+
+            <!-- West Opponent Hand & Melds (Left Slanted Edge on 3D Plane) -->
+            <div class="plane-seat-west">
+              <div id="hand-3" class="rack-side rack-side--west"></div>
+              <div id="melds-3" class="opp-melds opp-melds-vertical"></div>
+            </div>
+
+            <!-- East Opponent Hand & Melds (Right Slanted Edge on 3D Plane) -->
+            <div class="plane-seat-east">
+              <div id="hand-1" class="rack-side rack-side--east"></div>
+              <div id="melds-1" class="opp-melds opp-melds-vertical"></div>
+            </div>
+
+            <!-- 4-Sided Chunky 2-Layer Stacked Physical Tile Walls (四面双层牌山) -->
+            <div id="wall-north" class="wall-edge wall-edge--north" title="待摸双层牌山（北墙）"></div>
+            <div id="wall-west" class="wall-edge wall-edge--west" title="待摸双层牌山（西墙）"></div>
+            <div id="wall-east" class="wall-edge wall-edge--east" title="待摸双层牌山（东墙）"></div>
+            <div id="wall-south" class="wall-edge wall-edge--south" title="待摸双层牌山（南墙）"></div>
+
+            <!-- Center Tight Arena: 4 Oriented Rivers Hugging the Square Compass -->
+            <div class="arena-inner">
+              <div id="river-2" class="river river-north"></div>
+              <div id="river-3" class="river river-west"></div>
+
+              <!-- Square Metallic 4-Wind Compass Hub (中央方位骰子盘) -->
+              <div class="compass-hub">
+                <span id="wind-2" class="compass-wedge wedge-north">北</span>
+                <span id="wind-3" class="compass-wedge wedge-west">西</span>
+                <span id="wind-1" class="compass-wedge wedge-east">东</span>
+                <span id="wind-0" class="compass-wedge wedge-south">南</span>
+                <div class="compass-core">
+                  <div id="wall-remaining" class="wall-counter">55</div>
+                  <div class="wall-label"><span id="wall-stacks-label">28叠</span></div>
+                </div>
+              </div>
+
+              <div id="river-1" class="river river-east"></div>
+              <div id="river-0" class="river river-south"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= Upright Crisp Foreground Overlay (手牌/徽章/交互层) ================= -->
+        <!-- Floating Seat Badges along Table Rails -->
+        <div id="badge-2" class="seat-badge seat-badge--north">对家（北）</div>
+        <div id="badge-3" class="seat-badge seat-badge--west">上家（西）</div>
+        <div id="badge-1" class="seat-badge seat-badge--east">下家（东）</div>
+
+        <!-- Compact Status & Tail-Wall Telemetry Pill (top-left on table) -->
+        <div class="table-hud-pills">
+          <div id="turn-status-pill" class="turn-status-pill">轮到你出牌</div>
+          <div id="wall-tail-note" class="wall-tail-note">双层牌山 · 牌尾金框 8 张</div>
+        </div>
+
+        <!-- Offered Claim Tile Spotlight (when responding to Chi/Peng/Hu) -->
+        <div id="offered-box" class="offered-spotlight view-hidden">
+          <span id="offered-title">当前响应牌</span>
+          <div id="offered-tiles" style="display:flex;gap:4px;"></div>
+        </div>
+
         <!-- Restrained Callout Overlay (吃 / 碰 / 补张 / 起手胡 / 胡!) -->
         <div id="vfx-layer" class="vfx-layer" aria-live="polite"></div>
 
@@ -74,73 +149,17 @@
           <div id="kong-float-actions" class="kong-float-actions"></div>
         </div>
 
-        <!-- North (Seat 2) -->
-        <div class="seat-north">
-          <div id="badge-2" class="seat-badge">对家（北）</div>
-          <div class="north-row">
-            <div id="hand-2" class="rack-north"></div>
-            <div id="melds-2" class="opp-melds"></div>
-          </div>
-        </div>
-
-        <!-- West (Seat 3) -->
-        <div class="seat-west">
-          <div class="side-stack-col">
-            <div id="badge-3" class="seat-badge seat-badge-vertical">上家</div>
-            <div id="hand-3" class="rack-side"></div>
-          </div>
-          <div id="melds-3" class="opp-melds opp-melds-vertical"></div>
-        </div>
-
-        <!-- Center Arena: Realistic 2-Layer Stacked 3D Physical Tile Walls (待摸牌山) + 4 Rivers + Compass -->
-        <div class="table-center">
-          <div id="wall-north" class="wall-edge wall-edge--north" title="待摸双层牌山（北墙）"></div>
-          <div id="wall-west" class="wall-edge wall-edge--west" title="待摸双层牌山（西墙）"></div>
-
-          <div class="arena-inner">
-            <div id="river-2" class="river river-north"></div>
-            <div id="river-3" class="river river-west"></div>
-
-            <div class="compass-hub">
-              <div class="compass-winds"><span>西</span><span>北</span><span>东</span></div>
-              <div id="wall-remaining" class="wall-counter">55</div>
-              <div class="wall-label">待摸余牌 · <span id="wall-stacks-label">28 叠</span></div>
-              <div id="wall-tail-note" class="wall-tail-note">双层堆牌 · 金框为牌尾</div>
-              <div id="turn-status-pill" class="turn-status-pill">轮到你出牌</div>
-              <div id="offered-box" class="offered-spotlight view-hidden">
-                <span id="offered-title">当前响应牌</span>
-                <div id="offered-tiles" style="display:flex;gap:4px;"></div>
-              </div>
-            </div>
-
-            <div id="river-1" class="river river-east"></div>
-            <div id="river-0" class="river river-south"></div>
-          </div>
-
-          <div id="wall-east" class="wall-edge wall-edge--east" title="待摸双层牌山（东墙）"></div>
-          <div id="wall-south" class="wall-edge wall-edge--south" title="待摸双层牌山（南墙）"></div>
-        </div>
-
-        <!-- East (Seat 1) -->
-        <div class="seat-east">
-          <div class="side-stack-col">
-            <div id="badge-1" class="seat-badge seat-badge-vertical">下家</div>
-            <div id="hand-1" class="rack-side"></div>
-          </div>
-          <div id="melds-1" class="opp-melds opp-melds-vertical"></div>
-        </div>
-
-        <!-- South (Seat 0 - Human Player) -->
+        <!-- South Human Hero Hand + Melds (Flush at Bottom Forefront!) -->
         <div class="seat-south">
           <div class="south-prompts-row">
             <div id="selection-hint-pill" class="selection-hint-pill view-hidden"></div>
             <div id="action-bar" class="action-bar"></div>
           </div>
           <div class="human-area">
+            <div id="badge-0" class="seat-badge seat-badge--south">你（南）</div>
             <div id="hand-0" class="human-hand" aria-label="你的手牌"></div>
-            <div id="melds-0" class="opp-melds"></div>
+            <div id="melds-0" class="opp-melds opp-melds--south"></div>
           </div>
-          <div id="badge-0" class="seat-badge">你（南）</div>
         </div>
       </div>
     </section>

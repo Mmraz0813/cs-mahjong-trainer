@@ -368,6 +368,8 @@ function highlightThinkingSeat(seat, statusText) {
   for (let s = 0; s < 4; s++) {
     const b = document.getElementById(`badge-${s}`);
     if (b) b.classList.toggle("active-seat", s === seat);
+    const w = document.getElementById(`wind-${s}`);
+    if (w) w.classList.toggle("active-wind", s === seat);
   }
   const pill = document.getElementById("turn-status-pill");
   if (pill && statusText) pill.textContent = statusText;
@@ -677,12 +679,12 @@ function renderPhysicalWall(wallRemaining, stackSizes = []) {
         );
   const totalStacks = sizes.length;
   document.getElementById("wall-remaining").textContent = String(wallRemaining);
-  document.getElementById("wall-stacks-label").textContent = `${totalStacks} 叠`;
+  document.getElementById("wall-stacks-label").textContent = `${totalStacks}叠`;
 
   const tailNote = document.getElementById("wall-tail-note");
   if (tailNote) {
     if (wallRemaining <= 12) {
-      tailNote.textContent = `尾局余牌 · 最后 ${wallRemaining} 张 (${totalStacks} 叠)`;
+      tailNote.textContent = `尾局余牌 · 最后 ${wallRemaining} 张 (${totalStacks}叠)`;
       tailNote.classList.add("wall-tail-note--urgent");
     } else {
       const tailStacks = Math.min(4, totalStacks);
@@ -692,12 +694,12 @@ function renderPhysicalWall(wallRemaining, stackSizes = []) {
     }
   }
 
-  // Distribute remaining stacks clockwise across all 4 walls around the center box
-  // North -> East -> South -> West so stacked walls frame the discard arena like a real table!
+  // Distribute remaining stacks prominently starting from South foreground -> East -> North -> West
+  // matching real 3D Mahjong table visual balance!
   const edges = [
-    { el: document.getElementById("wall-north"), max: 14, orient: "h" },
-    { el: document.getElementById("wall-east"), max: 10, orient: "v" },
     { el: document.getElementById("wall-south"), max: 14, orient: "h" },
+    { el: document.getElementById("wall-east"), max: 10, orient: "v" },
+    { el: document.getElementById("wall-north"), max: 14, orient: "h" },
     { el: document.getElementById("wall-west"), max: 10, orient: "v" },
   ];
 
@@ -708,6 +710,7 @@ function renderPhysicalWall(wallRemaining, stackSizes = []) {
 
   let cursor = 0;
   for (const edge of edges) {
+    if (!edge.el) continue;
     edge.el.innerHTML = "";
     const take = Math.min(edge.max, Math.max(0, totalShown - cursor));
     for (let i = 0; i < take; i++) {
@@ -809,7 +812,9 @@ function renderGame(st, opts = {}) {
 
 function renderSeatBadge(p) {
   const el = document.getElementById(`badge-${p.seat}`);
-  el.classList.toggle("active-seat", p.is_active);
+  if (el) el.classList.toggle("active-seat", p.is_active);
+  const wedge = document.getElementById(`wind-${p.seat}`);
+  if (wedge) wedge.classList.toggle("active-wind", p.is_active);
   const scoreClass = p.round_score < 0 ? "seat-score neg" : "seat-score";
   const scoreSign = p.round_score > 0 ? `+${p.round_score}` : `${p.round_score}`;
   const tags = [];
@@ -819,7 +824,9 @@ function renderSeatBadge(p) {
     tags.push(`<span class="badge-tag tag-qishou">${qh}</span>`);
   }
   const shortName = p.seat === 1 || p.seat === 3 ? SEAT_SHORT[p.seat] : p.name;
-  el.innerHTML = `<span>${shortName}</span>${tags.join("")}<span class="${scoreClass}">${scoreSign}</span>`;
+  if (el) {
+    el.innerHTML = `<span>${shortName}</span>${tags.join("")}<span class="${scoreClass}">${scoreSign}</span>`;
+  }
 }
 
 function renderMelds(container, melds, size) {
