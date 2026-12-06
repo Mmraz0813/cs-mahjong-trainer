@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261206c" />
 </head>
 <body>
   <header class="top-bar">
@@ -61,11 +61,14 @@
         <!-- ================= 3D Perspective Tabletop Plane (近大远小透视牌桌) ================= -->
         <div class="table-3d-viewport">
           <div class="table-3d-plane">
-            <!-- Decorative Etched Inner Rail & Watermark -->
+            <!-- Decorative Etched Inner Rail, Automatic-Table Wall Tracks (升牌槽) & Watermark -->
             <div class="felt-inlay-frame" aria-hidden="true"></div>
+            <div class="wall-track wall-track--north" aria-hidden="true"></div>
+            <div class="wall-track wall-track--south" aria-hidden="true"></div>
+            <div class="wall-track wall-track--west" aria-hidden="true"></div>
+            <div class="wall-track wall-track--east" aria-hidden="true"></div>
             <div class="felt-watermark" aria-hidden="true">
-              <span>长沙麻将 v1.0 · 258将</span>
-              <small>物理双层牌山 · 一杠到底</small>
+              <span>长沙麻将 · 258将</span>
             </div>
 
             <!-- North Opponent Hand & Melds (Far Edge on 3D Plane) -->
@@ -86,18 +89,18 @@
               <div id="melds-1" class="opp-melds opp-melds-vertical"></div>
             </div>
 
-            <!-- 4-Sided Chunky 2-Layer Stacked Physical Tile Walls (四面双层牌山) -->
+            <!-- 4-Sided Realistic Flush 2-Layer Stacked Physical Tile Walls (真实紧贴双层牌山) -->
             <div id="wall-north" class="wall-edge wall-edge--north" title="待摸双层牌山（北墙）"></div>
             <div id="wall-west" class="wall-edge wall-edge--west" title="待摸双层牌山（西墙）"></div>
             <div id="wall-east" class="wall-edge wall-edge--east" title="待摸双层牌山（东墙）"></div>
             <div id="wall-south" class="wall-edge wall-edge--south" title="待摸双层牌山（南墙）"></div>
 
-            <!-- Center Tight Arena: 4 Oriented Rivers Hugging the Square Compass -->
+            <!-- Center Tight Arena: 4 Oriented Chunky Rivers Hugging the Circular 4-Wind Compass -->
             <div class="arena-inner">
               <div id="river-2" class="river river-north"></div>
               <div id="river-3" class="river river-west"></div>
 
-              <!-- Square Metallic 4-Wind Compass Hub (中央方位骰子盘) -->
+              <!-- Circular Glowing Metallic 4-Wind Compass Disc (中央圆盘方位计时器) -->
               <div class="compass-hub">
                 <span id="wind-2" class="compass-wedge wedge-north">北</span>
                 <span id="wind-3" class="compass-wedge wedge-west">西</span>
@@ -116,10 +119,11 @@
         </div>
 
         <!-- ================= Upright Crisp Foreground Overlay (手牌/徽章/交互层) ================= -->
-        <!-- Floating Seat Badges along Table Rails -->
+        <!-- Floating Seat Badges along Table Rails (Freeing 100% Bottom Width for Hero Hand!) -->
         <div id="badge-2" class="seat-badge seat-badge--north">对家（北）</div>
         <div id="badge-3" class="seat-badge seat-badge--west">上家（西）</div>
         <div id="badge-1" class="seat-badge seat-badge--east">下家（东）</div>
+        <div id="badge-0" class="seat-badge seat-badge--south-float">你（南）</div>
 
         <!-- Compact Status & Tail-Wall Telemetry Pill (top-left on table) -->
         <div class="table-hud-pills">
@@ -149,14 +153,13 @@
           <div id="kong-float-actions" class="kong-float-actions"></div>
         </div>
 
-        <!-- South Human Hero Hand + Melds (Flush at Bottom Forefront!) -->
+        <!-- South Human Hero Hand + Melds (Full-Width Flush at Bottom Forefront!) -->
         <div class="seat-south">
           <div class="south-prompts-row">
             <div id="selection-hint-pill" class="selection-hint-pill view-hidden"></div>
             <div id="action-bar" class="action-bar"></div>
           </div>
           <div class="human-area">
-            <div id="badge-0" class="seat-badge seat-badge--south">你（南）</div>
             <div id="hand-0" class="human-hand" aria-label="你的手牌"></div>
             <div id="melds-0" class="opp-melds opp-melds--south"></div>
           </div>

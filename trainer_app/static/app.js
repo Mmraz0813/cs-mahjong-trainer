@@ -697,10 +697,10 @@ function renderPhysicalWall(wallRemaining, stackSizes = []) {
   // Distribute remaining stacks prominently starting from South foreground -> East -> North -> West
   // matching real 3D Mahjong table visual balance!
   const edges = [
-    { el: document.getElementById("wall-south"), max: 14, orient: "h" },
-    { el: document.getElementById("wall-east"), max: 10, orient: "v" },
-    { el: document.getElementById("wall-north"), max: 14, orient: "h" },
-    { el: document.getElementById("wall-west"), max: 10, orient: "v" },
+    { el: document.getElementById("wall-south"), max: 11, orient: "h" },
+    { el: document.getElementById("wall-east"), max: 9, orient: "v" },
+    { el: document.getElementById("wall-north"), max: 11, orient: "h" },
+    { el: document.getElementById("wall-west"), max: 9, orient: "v" },
   ];
 
   const capacity = edges.reduce((acc, e) => acc + e.max, 0);
