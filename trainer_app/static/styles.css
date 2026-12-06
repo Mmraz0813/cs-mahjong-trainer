@@ -300,25 +300,26 @@ body {
   background: radial-gradient(ellipse at 50% 48%, #3c1b0c 0%, #1c0c05 100%);
 }
 
-/* 3D Camera Viewport */
+/* 3D Camera Viewport — South-Seat Human POV (50% 62%) reveals rich 3D front faces on ALL 4 walls & rivers! */
 .table-3d-viewport {
   position: absolute;
   inset: -4% -2% 0 -2%;
-  perspective: 920px;
-  perspective-origin: 50% 40%;
+  perspective: 880px;
+  perspective-origin: 50% 62%;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 
-/* Tilted 3D Tabletop Surface — matches real Chinese automatic Mahjong table perspective! */
+/* Tilted True-3D Tabletop Surface — preserve-3d lets every wall, hand & river brick extrude upward in +Z! */
 .table-3d-plane {
   position: relative;
-  width: 102%;
-  height: 100%;
-  transform: rotateX(24deg) translateY(-2.5%);
+  width: 100%;
+  height: 108%;
+  transform: rotateX(33deg) translateY(-4%);
   transform-origin: 50% 56%;
+  transform-style: preserve-3d;
   border-radius: 10px;
   background:
     radial-gradient(ellipse at 50% 44%, rgba(28, 138, 134, 0.9) 0%, rgba(14, 92, 94, 0.95) 68%, rgba(8, 62, 66, 0.99) 100%),
@@ -337,10 +338,11 @@ body {
 /* Etched Jade-Teal Inner Rail & Recessed Automatic-Table Wall Tracks (自动麻将机升牌槽) */
 .felt-inlay-frame {
   position: absolute;
-  inset: 14% 19% 21% 19%;
+  inset: 14% 19% 23% 19%;
   border: 1.5px solid rgba(112, 228, 214, 0.2);
   border-radius: 6px;
   pointer-events: none;
+  transform: translateZ(0px);
 }
 
 .felt-inlay-frame::after {
@@ -357,47 +359,48 @@ body {
 
 .wall-track {
   position: absolute;
-  border: 1.5px solid rgba(3, 34, 38, 0.44);
-  background: rgba(3, 32, 36, 0.14);
-  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.22);
+  border: 1.5px solid rgba(3, 34, 38, 0.48);
+  background: rgba(3, 30, 34, 0.18);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.28);
   border-radius: 3px;
   pointer-events: none;
-  z-index: 3;
+  transform: translateZ(0px);
+  z-index: 2;
 }
 
 .wall-track--north {
   top: 7.4%;
   left: 25%;
   right: 25%;
-  height: 38px;
+  height: 44px;
 }
 
 .wall-track--south {
-  bottom: 14.2%;
+  bottom: 17.5%;
   left: 22%;
   right: 22%;
-  height: 44px;
+  height: 48px;
 }
 
 .wall-track--west {
   left: 12.2%;
   top: 19%;
-  bottom: 24%;
-  width: 44px;
+  bottom: 26%;
+  width: 46px;
 }
 
 .wall-track--east {
   right: 12.2%;
   top: 19%;
-  bottom: 24%;
-  width: 44px;
+  bottom: 26%;
+  width: 46px;
 }
 
 .felt-watermark {
   position: absolute;
   left: 50%;
-  bottom: 23.2%;
-  transform: translateX(-50%);
+  bottom: 26.2%;
+  transform: translateX(-50%) translateZ(0px);
   text-align: center;
   pointer-events: none;
   color: rgba(4, 38, 42, 0.44);
@@ -414,13 +417,14 @@ body {
   font-weight: 800;
 }
 
-/* ---------- 3D Plane Opponent Hands & Melds (Tightly Aligned Next to Walls!) ---------- */
+/* ---------- 3D Plane Opponent Hands & Melds (preserve-3d, NO filter flattening!) ---------- */
 
 .plane-seat-north {
   position: absolute;
-  top: 0.8%;
+  top: 2.2%;
   left: 50%;
   transform: translateX(-50%);
+  transform-style: preserve-3d;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -429,49 +433,51 @@ body {
 
 .plane-seat-west {
   position: absolute;
-  left: 4.3%;
-  top: 44%;
+  left: 4.5%;
+  top: 43%;
   transform: translateY(-50%);
+  transform-style: preserve-3d;
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   z-index: 6;
 }
 
 .plane-seat-east {
   position: absolute;
-  right: 4.3%;
-  top: 44%;
+  right: 4.5%;
+  top: 43%;
   transform: translateY(-50%);
+  transform-style: preserve-3d;
   display: flex;
   flex-direction: row-reverse;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   z-index: 6;
 }
 
 .rack-north {
   display: flex;
   align-items: flex-end;
-  gap: 0;
-  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.48));
+  gap: 0.5px;
+  transform-style: preserve-3d;
 }
 
-/* Continuous Sleek Side Opponent Hand Bar (matching reference left/right hands!) */
 .rack-side {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0;
-  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.48));
+  gap: 0.5px;
+  transform-style: preserve-3d;
 }
 
 .opp-melds {
   display: flex;
-  gap: 6px;
+  gap: 7px;
   flex-wrap: nowrap;
   justify-content: center;
+  transform-style: preserve-3d;
 }
 
 .opp-melds:empty {
@@ -480,7 +486,7 @@ body {
 
 .opp-melds-vertical {
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .meld-group {
@@ -488,14 +494,14 @@ body {
   gap: 0.5px;
   padding: 0;
   background: transparent;
+  transform-style: preserve-3d;
 }
 
 /* ==========================================================================
-   Authentic Flush 2-Layer Stacked 3D Physical Tile Walls (真实紧贴双层牌墙)
-   - Adjacent tiles touch FLUSH (gap: 0) forming continuous solid 3D walls!
-   - South/North: tall upright green top + 2-layer snow-white ivory front face
-   - East/West: continuous green top bar + 2-layer white ivory INNER FLANK +
-     front end-cap ONLY on :last-child (ZERO horizontal white stripes!)
+   TRUE Volumetric CSS 3D Two-Layer Stacked Tile Walls (真实立体双层牌墙)
+   - Every stack is a genuine 3D cuboid rising +Z off the green felt!
+   - 2-layer stack: --wh = 38px..42px (top emerald + upper ivory + dark crevice + lower emerald + lower ivory)
+   - 1-layer stack: --wh = half height (physically steps down in real 3D space!)
    ========================================================================== */
 
 .wall-edge {
@@ -504,308 +510,335 @@ body {
   align-items: flex-end;
   justify-content: center;
   gap: 0;
+  transform-style: preserve-3d;
   z-index: 7;
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.52));
 }
 
 .wall-edge--north {
-  top: 7.4%;
+  top: 7.6%;
   left: 50%;
   transform: translateX(-50%);
 }
 
 .wall-edge--south {
-  bottom: 14.4%;
+  bottom: 17.6%;
   left: 50%;
   transform: translateX(-50%);
 }
 
 .wall-edge--west {
   left: 12.2%;
-  top: 44%;
+  top: 43%;
   transform: translateY(-50%);
   flex-direction: column;
   align-items: center;
-  gap: 0;
 }
 
 .wall-edge--east {
   right: 12.2%;
-  top: 44%;
+  top: 43%;
   transform: translateY(-50%);
   flex-direction: column;
   align-items: center;
-  gap: 0;
 }
 
 .wall-stack {
   position: relative;
   flex-shrink: 0;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  transform-style: preserve-3d;
 }
 
-/* --- Horizontal Walls (North & South): Tall 3D Green Top + 2-Layer Ivory Front --- */
+/* Horizontal Wall Cuboids (North & South) */
 .wall-stack--h {
   width: 31px;
-  height: 46px;
+  height: 42px;
+  --wh: 36px;
+}
+
+.wall-stack--h.stack-one {
+  --wh: 18px;
 }
 
 .wall-edge--south .wall-stack--h {
   width: 34px;
-  height: 52px;
+  height: 46px;
+  --wh: 42px;
 }
 
-.wall-stack--h .wall-tile-bottom,
-.wall-stack--h .wall-tile-top {
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-right: 1px solid rgba(12, 62, 16, 0.54);
+.wall-edge--south .wall-stack--h.stack-one {
+  --wh: 21px;
 }
 
-.wall-stack--h:last-child .wall-tile-bottom,
-.wall-stack--h:last-child .wall-tile-top {
-  border-right-color: rgba(12, 62, 16, 0.35);
-}
-
-.wall-stack--h .wall-tile-bottom {
-  bottom: 0;
-  height: 28px;
-  border-radius: 2px 2px 3px 3px;
-  background: linear-gradient(180deg, #277d19 0%, #1c6511 64%, #f5f1e6 67%, #d8d1bf 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.wall-edge--south .wall-stack--h .wall-tile-bottom {
-  height: 31px;
-}
-
-.wall-stack--h .wall-tile-top {
-  top: 0;
-  height: 34px;
-  border-radius: 3px 3px 1.5px 1.5px;
-  background: linear-gradient(
-    180deg,
-    #4fb832 0%,
-    #2f9220 66%,
-    #1f6f14 71%,
-    #faf7ef 73%,
-    #e5dfd0 100%
-  );
-  border-top: 1px solid rgba(255, 255, 255, 0.28);
-  box-shadow: 0 1px 0 rgba(16, 68, 18, 0.72);
-}
-
-.wall-edge--south .wall-stack--h .wall-tile-top {
-  height: 39px;
-}
-
-/* Single remaining bottom tile in horizontal wall: clearly 1 layer shorter! */
-.wall-stack--h.stack-one .wall-tile-bottom {
-  height: 32px;
-  border-radius: 3px;
-  background: linear-gradient(
-    180deg,
-    #46ae2b 0%,
-    #2c881d 65%,
-    #1e6813 70%,
-    #f6f2e8 72%,
-    #ded7c6 100%
-  );
-}
-
-.wall-edge--south .wall-stack--h.stack-one .wall-tile-bottom {
-  height: 36px;
-}
-
-/* --- Vertical Side Walls (East & West): Continuous Solid Green Bar + Inner Ivory Flank --- */
+/* Vertical Side Wall Cuboids (East & West) */
 .wall-stack--v {
   width: 44px;
-  height: 25px;
+  height: 28px;
+  --wh: 38px;
 }
 
-.wall-stack--v.stack-two .wall-tile-bottom {
-  display: none;
+.wall-stack--v.stack-one {
+  --wh: 19px;
 }
 
-.wall-stack--v .wall-tile-top,
-.wall-stack--v.stack-one .wall-tile-bottom {
-  display: block;
+/* 5-Face True 3D Wall Brick Faces */
+.w3d-shadow,
+.w3d-top,
+.w3d-front,
+.w3d-left,
+.w3d-right {
   position: absolute;
+  pointer-events: none;
+  backface-visibility: hidden;
+}
+
+/* Soft grounded ambient occlusion shadow directly on Z=0 felt (box-shadow avoids filter compositing artifacts) */
+.w3d-shadow {
   inset: 0;
-  border-bottom: 1px solid rgba(10, 56, 14, 0.42);
+  background: rgba(0, 14, 12, 0.34);
+  border-radius: 3px;
+  box-shadow: 0 7px 14px rgba(0, 10, 8, 0.65);
+  transform: translateZ(0px);
 }
 
-/* East Wall (right): Inner 2-layer white-ivory flank on the LEFT, solid green top on the RIGHT */
-.wall-edge--east .wall-stack--v .wall-tile-top {
-  background: linear-gradient(
-    90deg,
-    #dad3c2 0%,
-    #ece7d9 10%,
-    #236f17 12%,
-    #f7f4eb 14%,
-    #e7e1d1 24%,
-    #52b834 26%,
-    #2c8f1d 100%
-  );
+/* Top Face at Z = +var(--wh): Glossy Beveled Emerald Jade Tile Back */
+.w3d-top {
+  inset: 0;
+  border-radius: 3.5px;
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 42%),
+    linear-gradient(180deg, #52bc34 0%, #319421 62%, #227316 100%);
+  border: 1px solid rgba(14, 62, 16, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgba(8, 42, 10, 0.42);
+  transform: translateZ(var(--wh));
 }
 
-/* West Wall (left): Solid green top on the LEFT, inner 2-layer white-ivory flank on the RIGHT */
-.wall-edge--west .wall-stack--v .wall-tile-top {
-  background: linear-gradient(
-    90deg,
-    #2c8f1d 0%,
-    #52b834 74%,
-    #e7e1d1 76%,
-    #f7f4eb 86%,
-    #236f17 88%,
-    #ece7d9 90%,
-    #dad3c2 100%
-  );
-}
-
-/* Single-tile stack in East/West wall: noticeably thinner single-layer ivory flank */
-.wall-edge--east .wall-stack--v.stack-one .wall-tile-bottom {
-  background: linear-gradient(90deg, transparent 0%, transparent 11%, #f3efe4 12%, #e0dac8 22%, #48ae2d 24%, #278019 100%);
-}
-.wall-edge--west .wall-stack--v.stack-one .wall-tile-bottom {
-  background: linear-gradient(90deg, #278019 0%, #48ae2d 76%, #e0dac8 78%, #f3efe4 88%, transparent 89%, transparent 100%);
-}
-
-/* Front-most end cap ONLY on the last stack of East/West walls (2-layer white ivory end face!) */
-.wall-edge--east .wall-stack--v:last-child::after,
-.wall-edge--west .wall-stack--v:last-child::after {
-  content: "";
-  position: absolute;
+/* Front (South-Facing) Vertical Face: rises Z=0 -> Z=var(--wh) via rotateX(-90deg) */
+.w3d-front {
   left: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--wh);
+  transform-origin: bottom center;
+  transform: rotateX(-90deg);
+  border-radius: 2px;
+  background: linear-gradient(
+    180deg,
+    #48b02d 0%,
+    #257617 15%,
+    #fbf8f0 17%,
+    #e5decb 46%,
+    #163e13 48%,
+    #163e13 52%,
+    #359222 54%,
+    #1f6814 66%,
+    #eee8d9 68%,
+    #cbc3af 100%
+  );
+  box-shadow:
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.32),
+    inset -1.5px 0 0 rgba(0, 0, 0, 0.28);
+}
+
+/* Left (West-Facing) Vertical Face: visible on East wall & right side of North/South walls! */
+.w3d-left {
+  top: 0;
+  left: 0;
+  width: var(--wh);
+  height: 100%;
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+  border-radius: 2px;
+  background: linear-gradient(
+    270deg,
+    #3fa227 0%,
+    #216b15 15%,
+    #f3efe5 17%,
+    #d9d2bf 46%,
+    #143811 48%,
+    #143811 52%,
+    #2d821c 54%,
+    #1a5c11 66%,
+    #e3ddcd 68%,
+    #beb6a2 100%
+  );
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.34);
+}
+
+/* Right (East-Facing) Vertical Face: visible on West wall & left side of North/South walls! */
+.w3d-right {
+  top: 0;
   right: 0;
-  bottom: -16px;
-  height: 16px;
-  border-radius: 0 0 3px 3px;
-  background: linear-gradient(180deg, #f8f5ec 0%, #e6e0d0 43%, #1e6b14 46%, #1e6b14 54%, #f0ebe0 57%, #d4cdbc 100%);
-  box-shadow: 0 4px 7px rgba(0, 0, 0, 0.52);
+  width: var(--wh);
+  height: 100%;
+  transform-origin: right center;
+  transform: rotateY(90deg);
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    #4db631 0%,
+    #277c18 15%,
+    #fdfaf3 17%,
+    #e7e0ce 46%,
+    #163e13 48%,
+    #163e13 52%,
+    #379623 54%,
+    #216b15 66%,
+    #f0eadc 68%,
+    #cfc7b4 100%
+  );
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.3);
 }
 
-.wall-edge--east .wall-stack--v.stack-one:last-child::after,
-.wall-edge--west .wall-stack--v.stack-one:last-child::after {
-  bottom: -9px;
-  height: 9px;
-  background: linear-gradient(180deg, #f4f0e6 0%, #d8d1c0 100%);
+/* Single-Layer Wall Brick (stack-one): crisp 1-tile green cap + thick ivory body at HALF height! */
+.wall-stack.stack-one .w3d-front {
+  background: linear-gradient(180deg, #48b02d 0%, #257617 28%, #faf7ef 31%, #d6ceba 100%);
+}
+.wall-stack.stack-one .w3d-left {
+  background: linear-gradient(270deg, #3fa227 0%, #216b15 28%, #f1ede2 31%, #c8c0ac 100%);
+}
+.wall-stack.stack-one .w3d-right {
+  background: linear-gradient(90deg, #4db631 0%, #277c18 28%, #fcf9f1 31%, #d9d1be 100%);
 }
 
-.wall-edge--east .wall-stack--v:first-child .wall-tile-top,
-.wall-edge--west .wall-stack--v:first-child .wall-tile-top,
-.wall-edge--east .wall-stack--v.stack-one:first-child .wall-tile-bottom,
-.wall-edge--west .wall-stack--v.stack-one:first-child .wall-tile-bottom {
-  border-radius: 3px 3px 0 0;
+/* Draw Head (摸牌口): luminous cyan-emerald indicator on 3D top face */
+.wall-stack--head .w3d-top {
+  box-shadow:
+    inset 0 0 0 2px #5eead4,
+    0 0 12px rgba(94, 234, 212, 0.72);
 }
 
-/* Draw Head (摸牌口): fresh luminous cyan-emerald indicator */
-.wall-stack--head .wall-tile-top,
-.wall-stack--head.stack-one .wall-tile-bottom {
-  box-shadow: inset 0 0 0 1.8px #5eead4, 0 0 10px rgba(94, 234, 212, 0.68);
-  z-index: 3;
-}
-
-/* Tail Zone (牌尾最后 4 叠): warm antique gold top rim so last tiles are unmistakably visible */
-.wall-stack--tail .wall-tile-top,
-.wall-stack--tail.stack-one .wall-tile-bottom {
-  box-shadow: inset 0 0 0 1.8px var(--gold-bright), 0 0 8px rgba(242, 207, 126, 0.45);
-  z-index: 2;
+/* Tail Zone (牌尾最后 4 叠): warm antique gold rim on 3D top face */
+.wall-stack--tail .w3d-top {
+  box-shadow:
+    inset 0 0 0 1.8px var(--gold-bright),
+    0 0 9px rgba(242, 207, 126, 0.5);
 }
 
 /* ==========================================================================
-   Tight Pinwheel Center Discard Arena: 4 Rivers Hugging Circular 4-Wind Disc
-   (Exact Tencent 欢乐麻将 风车形牌河几何 — ZERO empty gap around compass!)
+   Tight Pinwheel Center Discard Arena: 4 True-3D Rivers Hugging Compass Disc
+   (Exact clockwise Mahjong discard flow with guaranteed 10-14px corner gaps!)
    ========================================================================== */
 
 .arena-inner {
   position: absolute;
   left: 50%;
-  top: 41.5%;
+  top: 40.5%;
   transform: translate(-50%, -50%);
-  width: 158px;
-  height: 158px;
+  transform-style: preserve-3d;
+  width: 148px;
+  height: 148px;
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 8;
 }
 
-.river {
+.arena-inner .river {
   position: absolute;
-  display: grid;
-  gap: 1px;
-  align-content: start;
-  justify-content: start;
+  gap: 3px 2px;
+  transform-style: preserve-3d;
 }
 
-/* North River: sits right above the compass, extending left (pinwheel clears East river!) */
+.drill-opp-box .river {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+/* North River: clockwise R->L directly above compass; row 2 grows UP away from compass! */
 .river-north {
-  bottom: calc(100% + 7px);
-  right: 0;
-  grid-template-columns: repeat(6, var(--tile-xs-w));
+  bottom: calc(100% + 14px);
+  right: -4px;
+  width: 226px;
+  display: flex;
+  flex-direction: row-reverse;
+  flex-wrap: wrap-reverse;
+  align-content: flex-start;
 }
 
-/* South River: sits right below the compass, extending right (pinwheel clears West river!) */
+/* South River: clockwise L->R directly below compass; row 2 grows DOWN away from compass! */
 .river-south {
-  top: calc(100% + 7px);
-  left: 0;
-  grid-template-columns: repeat(6, var(--tile-xs-w));
+  top: calc(100% + 12px);
+  left: -4px;
+  width: 226px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: flex-start;
 }
 
-/* West River: sits right left of the compass, growing downward & leftward (clears North & South!) */
+/* West River: clockwise Top->Bottom left of compass; col 2 grows LEFT away from compass! */
 .river-west {
-  right: calc(100% + 7px);
+  right: calc(100% + 14px);
   top: 0;
+  display: grid;
   grid-auto-flow: column;
   grid-template-rows: repeat(6, 34px);
+  align-content: start;
+  justify-content: start;
   direction: rtl;
 }
 
-/* East River: sits right of the compass, growing upward & rightward (clears South & North!) */
+/* East River: clockwise Bottom->Top right of compass; col 2 grows RIGHT away from compass! */
 .river-east {
-  left: calc(100% + 7px);
+  left: calc(100% + 14px);
   bottom: 0;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(6, 34px);
+  height: 219px;
+  display: flex;
+  flex-direction: column-reverse;
+  flex-wrap: wrap;
+  align-content: flex-start;
 }
 
-/* Sideways 3D river tiles with authentic downward snow-white ivory thickness */
+/* Crisp Upright North/South & Sideways West/East 3D River Bricks */
+.river-north .mj-tile--xs,
+.river-south .mj-tile--xs {
+  width: 36px;
+  height: 47px;
+}
+
 .river-west .mj-tile--xs,
 .river-east .mj-tile--xs {
-  width: 48px;
+  width: 47px;
   height: 34px;
   direction: ltr;
 }
 
 .river-west .mj-tile--xs .tile-face-img--flat {
-  width: 32px;
-  height: 42px;
+  width: 31px;
+  height: 41px;
   transform: rotate(90deg);
 }
 
 .river-east .mj-tile--xs .tile-face-img--flat {
-  width: 32px;
-  height: 42px;
+  width: 31px;
+  height: 41px;
   transform: rotate(-90deg);
 }
 
-/* Circular Glowing Metallic 4-Wind Compass Disc (matching Tencent Happy Mahjong!) */
+/* Circular Glowing Metallic 4-Wind Compass Disc (flat embedded dial at Z=2px — zero Z-fighting!) */
 .compass-hub {
-  width: 154px;
-  height: 154px;
+  width: 146px;
+  height: 146px;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 45%, #194552 0%, #0c2732 68%, #071922 100%);
   border: 3px solid #74b2b3;
   box-shadow:
     inset 0 0 24px rgba(0, 0, 0, 0.72),
     0 0 0 3px rgba(10, 48, 52, 0.85),
-    0 10px 28px rgba(0, 0, 0, 0.58);
+    0 8px 22px rgba(0, 0, 0, 0.58);
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  transform: translateZ(2px);
 }
 
 .compass-wedge {
@@ -1178,16 +1211,136 @@ body {
   pointer-events: none;
 }
 
-/* Chunky Lying 3D River Tiles (Thick Snow-White Porcelain Side + Bright Emerald Bottom!) */
+/* Lying River & Meld Tiles: Flat fallback (Drill Studio) + True Volumetric 3D Brick on Table Plane! */
 .mj-tile--xs {
   width: var(--tile-xs-w);
   height: var(--tile-xs-h);
   border-radius: 5px;
+  --th: 11px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     0 3.5px 0 #ded6c4,
     0 6px 0 var(--jade-mid),
     0 8px 11px rgba(0, 0, 0, 0.52);
+}
+
+.mj-tile--xs .c3d-shadow,
+.mj-tile--xs .c3d-front,
+.mj-tile--xs .c3d-left,
+.mj-tile--xs .c3d-right {
+  display: none;
+}
+
+.mj-tile--xs .c3d-top {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+}
+
+/* TRUE 3D Volumetric Lying Tile Brick inside .table-3d-plane (River & Opponent Melds!) */
+.table-3d-plane .mj-tile--xs {
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+  transform-style: preserve-3d;
+}
+
+.table-3d-plane .mj-tile--xs .c3d-shadow,
+.table-3d-plane .mj-tile--xs .c3d-front,
+.table-3d-plane .mj-tile--xs .c3d-left,
+.table-3d-plane .mj-tile--xs .c3d-right {
+  display: block;
+  position: absolute;
+  pointer-events: none;
+  backface-visibility: hidden;
+}
+
+.table-3d-plane .mj-tile--xs .c3d-shadow {
+  inset: 0;
+  background: rgba(0, 14, 12, 0.34);
+  border-radius: 5px;
+  box-shadow: 0 6px 12px rgba(0, 10, 8, 0.62);
+  transform: translateZ(0px);
+}
+
+.table-3d-plane .mj-tile--xs .c3d-top {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  background: linear-gradient(175deg, #fffdf9 0%, #f7f2e6 72%, #e6deca 100%);
+  border: 1px solid #d1c5aa;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(160, 148, 120, 0.35);
+  transform: translateZ(var(--th));
+  backface-visibility: hidden;
+}
+
+/* Front (South) 3D Brick Wall: 60% Thick Snow-White Porcelain Ivory + 40% Glossy Emerald Base! */
+.table-3d-plane .mj-tile--xs .c3d-front {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--th);
+  transform-origin: bottom center;
+  transform: rotateX(-90deg);
+  border-radius: 1.5px;
+  background: linear-gradient(
+    180deg,
+    #faf7ee 0%,
+    #e2dac6 58%,
+    #369b24 62%,
+    #1e6813 100%
+  );
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.38),
+    inset -1px 0 0 rgba(0, 0, 0, 0.24);
+}
+
+/* Left (West) 3D Brick Side Wall */
+.table-3d-plane .mj-tile--xs .c3d-left {
+  top: 0;
+  left: 0;
+  width: var(--th);
+  height: 100%;
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+  border-radius: 1.5px;
+  background: linear-gradient(
+    270deg,
+    #f2eee3 0%,
+    #d6ceba 58%,
+    #2e881e 62%,
+    #195910 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+}
+
+/* Right (East) 3D Brick Side Wall */
+.table-3d-plane .mj-tile--xs .c3d-right {
+  top: 0;
+  right: 0;
+  width: var(--th);
+  height: 100%;
+  transform-origin: right center;
+  transform: rotateY(90deg);
+  border-radius: 1.5px;
+  background: linear-gradient(
+    90deg,
+    #fcf9f2 0%,
+    #e5decb 58%,
+    #3aa227 62%,
+    #206d14 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24);
 }
 
 /* Chunky South Melds */
@@ -1196,10 +1349,10 @@ body {
   height: var(--tile-sm-h);
   border-radius: 6px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 4px 0 #ded6c4,
-    0 7px 0 var(--jade-mid),
-    0 10px 14px rgba(0, 0, 0, 0.54);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+    0 5px 0 #e0d8c6,
+    0 8.5px 0 #267d19,
+    0 12px 16px rgba(0, 0, 0, 0.56);
 }
 
 .mj-tile--md {
@@ -1257,7 +1410,7 @@ body {
   height: 73%;
 }
 
-/* Crisp full-bleed painted Chinese art on flat river/meld tiles */
+/* Crisp full-bleed painted Chinese art on river/meld tiles */
 .tile-face-img--flat {
   width: 89%;
   height: 89%;
@@ -1265,82 +1418,157 @@ body {
   z-index: 1;
 }
 
-/* Standing 3D North Opponent Hand Row (Flush Bright Emerald Back + Snow-White Rim) */
-.mj-tile--stand-north {
-  width: 28px;
-  height: 36px;
-  padding: 0;
-  background: linear-gradient(
-    180deg,
-    #4eb530 0%,
-    #2d8d1c 70%,
-    #1f6c13 76%,
-    #f6f3ea 79%,
-    #dfd8c7 100%
-  );
-  border: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.25);
-  border-right: 1px solid rgba(10, 56, 14, 0.48);
-  border-radius: 1.5px;
-  box-shadow: none;
-}
+/* ==========================================================================
+   TRUE Volumetric CSS 3D Standing Opponent Hands (北/西/东 立式手牌长方体)
+   ========================================================================== */
 
-.rack-north .mj-tile--stand-north:first-child {
-  border-radius: 3px 1.5px 1.5px 3px;
-}
-
-.rack-north .mj-tile--stand-north:last-child {
-  border-right: none;
-  border-radius: 1.5px 3px 3px 1.5px;
-}
-
-/* Standing 3D West / East Side Opponent Hand Bar (Continuous Sleek Upright Bar!) */
+.mj-tile--stand-north,
 .mj-tile--stand-side {
-  width: 24px;
-  height: 23px;
+  --sh: 38px;
   padding: 0;
-  background: linear-gradient(
-    90deg,
-    #257c16 0%,
-    #4db631 54%,
-    #f8f5ec 58%,
-    #ddd5c2 100%
-  );
+  background: transparent;
   border: none;
-  border-bottom: 1px solid rgba(10, 56, 14, 0.36);
   border-radius: 0;
   box-shadow: none;
+  transform-style: preserve-3d;
 }
 
-.rack-side--east .mj-tile--stand-side {
-  background: linear-gradient(
-    90deg,
-    #ddd5c2 0%,
-    #f8f5ec 42%,
-    #4db631 46%,
-    #257c16 100%
-  );
-}
-
-.rack-side .mj-tile--stand-side:first-child {
-  border-radius: 3px 3px 0 0;
-}
-
-/* Standing front profile ONLY on the front-most tile of West/East hand! */
-.rack-side .mj-tile--stand-side:last-child::after {
-  content: "";
+.mj-tile--stand-north .c3d-shadow,
+.mj-tile--stand-north .c3d-top,
+.mj-tile--stand-north .c3d-front,
+.mj-tile--stand-north .c3d-left,
+.mj-tile--stand-north .c3d-right,
+.mj-tile--stand-side .c3d-shadow,
+.mj-tile--stand-side .c3d-top,
+.mj-tile--stand-side .c3d-front,
+.mj-tile--stand-side .c3d-left,
+.mj-tile--stand-side .c3d-right {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -15px;
-  height: 15px;
-  border-radius: 0 0 3px 3px;
-  background: linear-gradient(90deg, #1d6612 0%, #3a9c24 54%, #f4f0e5 58%, #d2cab6 100%);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.52);
+  pointer-events: none;
+  backface-visibility: hidden;
 }
 
-.rack-side--east .mj-tile--stand-side:last-child::after {
-  background: linear-gradient(90deg, #d2cab6 0%, #f4f0e5 42%, #3a9c24 46%, #1d6612 100%);
+.mj-tile--stand-north .c3d-shadow,
+.mj-tile--stand-side .c3d-shadow {
+  inset: 0;
+  background: rgba(0, 14, 12, 0.34);
+  border-radius: 3px;
+  box-shadow: 0 7px 14px rgba(0, 10, 8, 0.65);
+  transform: translateZ(0px);
+}
+
+/* --- North Standing Hand (upright tile facing North; viewer sees tall green back + thin top) --- */
+.mj-tile--stand-north {
+  width: 28px;
+  height: 18px;
+}
+
+.mj-tile--stand-north .c3d-top {
+  inset: 0;
+  border-radius: 2.5px;
+  background: linear-gradient(180deg, #faf7ee 0%, #e4ddc9 42%, #4cb630 46%, #2b891b 100%);
+  border: 1px solid rgba(14, 62, 16, 0.55);
+  transform: translateZ(var(--sh));
+}
+
+.mj-tile--stand-north .c3d-front {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--sh);
+  transform-origin: bottom center;
+  transform: rotateX(-90deg);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #52bc34 0%, #319421 58%, #1e6813 100%);
+  box-shadow:
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.28),
+    inset -1.5px 0 0 rgba(0, 0, 0, 0.34),
+    inset 0 2px 0 rgba(255, 255, 255, 0.22);
+}
+
+.mj-tile--stand-north .c3d-left {
+  top: 0;
+  left: 0;
+  width: var(--sh);
+  height: 100%;
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+  background: linear-gradient(180deg, #f0ebe0 0%, #d8d0bc 44%, #319421 48%, #1d6412 100%);
+}
+
+.mj-tile--stand-north .c3d-right {
+  top: 0;
+  right: 0;
+  width: var(--sh);
+  height: 100%;
+  transform-origin: right center;
+  transform: rotateY(90deg);
+  background: linear-gradient(180deg, #faf7ee 0%, #e4ddc9 44%, #3ba326 48%, #216f15 100%);
+}
+
+/* --- West & East Standing Hands (Green Back Facing INWARD Toward Table Center, White Face Facing Player!) --- */
+.mj-tile--stand-side {
+  width: 18px;
+  height: 26px;
+}
+
+/* West (left): White face on LEFT (facing West player), Green back on RIGHT (facing table center) */
+.mj-tile--stand-side .c3d-top {
+  inset: 0;
+  border-radius: 2.5px;
+  background: linear-gradient(90deg, #e0d8c4 0%, #faf7ee 44%, #52bc34 48%, #2b891b 100%);
+  border: 1px solid rgba(14, 62, 16, 0.55);
+  transform: translateZ(var(--sh));
+}
+
+/* East (right): Green back on LEFT (facing table center), White face on RIGHT (facing East player) */
+.rack-side--east .mj-tile--stand-side .c3d-top {
+  background: linear-gradient(90deg, #2b891b 0%, #52bc34 52%, #faf7ee 56%, #e0d8c4 100%);
+}
+
+/* Front standing profile (West: white outer + green inner; East: green inner + white outer) */
+.mj-tile--stand-side .c3d-front {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--sh);
+  transform-origin: bottom center;
+  transform: rotateX(-90deg);
+  border-radius: 2px;
+  background: linear-gradient(90deg, #d6ceba 0%, #f8f5ec 44%, #44ad2b 48%, #1f6c13 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25);
+}
+
+.rack-side--east .mj-tile--stand-side .c3d-front {
+  background: linear-gradient(90deg, #1f6c13 0%, #44ad2b 52%, #f8f5ec 56%, #d6ceba 100%);
+}
+
+/* Inner vertical face of West hand (right side facing table center): tall glossy EMERALD GREEN BACK! */
+.mj-tile--stand-side .c3d-right {
+  top: 0;
+  right: 0;
+  width: var(--sh);
+  height: 100%;
+  transform-origin: right center;
+  transform: rotateY(90deg);
+  background: linear-gradient(90deg, #52bc34 0%, #319421 58%, #1d6412 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1.5px 0 rgba(10, 48, 12, 0.45);
+}
+
+/* Inner vertical face of East hand (left side facing table center): tall glossy EMERALD GREEN BACK! */
+.mj-tile--stand-side .c3d-left {
+  top: 0;
+  left: 0;
+  width: var(--sh);
+  height: 100%;
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+  background: linear-gradient(270deg, #4ab32e 0%, #2a871b 58%, #195910 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1.5px 0 rgba(10, 48, 12, 0.45);
 }
 
 .mj-tile--back:not(.mj-tile--stand-north):not(.mj-tile--stand-side) {
@@ -1388,6 +1616,18 @@ body {
     0 2.5px 0 #cbbda0,
     0 5px 0 #9f7929,
     0 7px 11px rgba(0, 0, 0, 0.52) !important;
+}
+
+.table-3d-plane .mj-tile--xs.mj-tile--called-mid {
+  transform: translateZ(3px);
+  box-shadow: none !important;
+}
+
+.table-3d-plane .mj-tile--xs.mj-tile--called-mid .c3d-top {
+  border-color: var(--gold-bright) !important;
+  box-shadow:
+    inset 0 0 0 1.6px var(--gold-bright),
+    0 0 10px rgba(242, 207, 126, 0.6) !important;
 }
 
 .badge-called {
@@ -1441,12 +1681,29 @@ body {
   position: relative;
   z-index: 12 !important;
   border-color: var(--glow-same) !important;
-  transform: translateY(-3px) scale(1.1);
+  transform: translateY(-3px) scale(1.08);
   box-shadow:
     0 0 0 2.5px var(--glow-same),
     0 0 14px 3px var(--glow-same-soft),
     0 4px 10px rgba(0, 0, 0, 0.65) !important;
   animation: sameTilePulse 1.15s ease-in-out infinite;
+}
+
+/* True-3D lift & luminous cyan glow on matching 3D river/meld bricks! */
+.table-3d-plane .mj-tile--xs.mj-tile--same-match {
+  z-index: auto !important;
+  transform: translateZ(5px) !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+.table-3d-plane .mj-tile--xs.mj-tile--same-match .c3d-top {
+  border-color: var(--glow-same) !important;
+  box-shadow:
+    inset 0 0 0 2px var(--glow-same),
+    0 0 0 2px var(--glow-same),
+    0 0 14px 3px rgba(56, 232, 255, 0.72) !important;
+  animation: none !important;
 }
 
 .mj-tile--drawn {
@@ -1620,6 +1877,23 @@ body {
     0 2px 0 #cbbda0,
     0 4px 0 var(--jade-mid),
     0 8px 16px rgba(242, 207, 126, 0.45);
+}
+
+.table-3d-plane .mj-tile--xs.mj-tile--latest {
+  animation: discardDrop3D 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: none;
+}
+
+.table-3d-plane .mj-tile--xs.mj-tile--latest .c3d-top {
+  border-color: var(--gold-bright);
+  box-shadow:
+    0 0 0 2px var(--gold-bright),
+    0 0 14px rgba(242, 207, 126, 0.55);
+}
+
+@keyframes discardDrop3D {
+  0%   { transform: translateZ(26px); opacity: 0.45; }
+  100% { transform: translateZ(0px); opacity: 1; }
 }
 
 .discard-beacon {
@@ -2235,35 +2509,31 @@ body {
     border-right-width: 18px;
   }
 
-  .mj-tile--stand-north { width: 22px; height: 29px; }
-  .mj-tile--stand-side  { width: 19px; height: 18px; }
-  .rack-side .mj-tile--stand-side:last-child::after { bottom: -11px; height: 11px; }
+  .mj-tile--xs { --th: 9px; }
+  .mj-tile--stand-north { width: 22px; height: 14px; --sh: 28px; }
+  .mj-tile--stand-side  { width: 14px; height: 20px; --sh: 28px; }
 
-  .wall-stack--h { width: 23px; height: 34px; }
-  .wall-edge--south .wall-stack--h { width: 25px; height: 38px; }
-  .wall-stack--h .wall-tile-bottom { height: 21px; }
-  .wall-edge--south .wall-stack--h .wall-tile-bottom { height: 23px; }
-  .wall-stack--h .wall-tile-top { height: 25px; }
-  .wall-edge--south .wall-stack--h .wall-tile-top { height: 28px; }
-  .wall-stack--h.stack-one .wall-tile-bottom { height: 24px; }
-  .wall-edge--south .wall-stack--h.stack-one .wall-tile-bottom { height: 27px; }
+  .wall-stack--h { width: 23px; height: 32px; --wh: 28px; }
+  .wall-stack--h.stack-one { --wh: 14px; }
+  .wall-edge--south .wall-stack--h { width: 25px; height: 35px; --wh: 32px; }
+  .wall-edge--south .wall-stack--h.stack-one { --wh: 16px; }
+  .wall-stack--v { width: 32px; height: 21px; --wh: 28px; }
+  .wall-stack--v.stack-one { --wh: 14px; }
 
-  .wall-stack--v { width: 32px; height: 19px; }
-  .wall-edge--east .wall-stack--v:last-child::after,
-  .wall-edge--west .wall-stack--v:last-child::after { bottom: -12px; height: 12px; }
-  .wall-edge--east .wall-stack--v.stack-one:last-child::after,
-  .wall-edge--west .wall-stack--v.stack-one:last-child::after { bottom: -7px; height: 7px; }
-
-  .wall-track--north { height: 28px; }
-  .wall-track--south { height: 34px; }
-  .wall-track--west, .wall-track--east { width: 32px; }
+  .wall-track--north { height: 32px; }
+  .wall-track--south { height: 36px; }
+  .wall-track--west, .wall-track--east { width: 34px; }
 
   .seat-badge--south-float { bottom: 82px; }
 
   .arena-inner { width: 106px; height: 106px; }
   .compass-hub { width: 102px; height: 102px; }
   .compass-core { width: 46px; height: 46px; }
-  .river-west, .river-east { grid-template-rows: repeat(6, 27px); }
+  .river-north, .river-south { width: 184px; }
+  .river-north .mj-tile--xs,
+  .river-south .mj-tile--xs { width: 29px; height: 38px; }
+  .river-west { grid-template-rows: repeat(6, 27px); }
+  .river-east { height: 177px; }
   .river-west .mj-tile--xs,
   .river-east .mj-tile--xs { width: 37px; height: 27px; }
   .river-west .mj-tile--xs .tile-face-img--flat,
@@ -2333,8 +2603,8 @@ body {
 
   .table-3d-plane {
     width: 102%;
-    height: 98%;
-    transform: rotateX(18deg) translateY(-3%);
+    height: 102%;
+    transform: rotateX(25deg) translateY(-3%);
     border-left-width: 12px;
     border-right-width: 12px;
     border-top-width: 8px;
@@ -2372,26 +2642,19 @@ body {
     padding: 0 2px;
   }
 
-  .mj-tile--stand-north { width: 16px; height: 22px; }
-  .mj-tile--stand-side  { width: 14px; height: 15px; }
-  .rack-side .mj-tile--stand-side:last-child::after { bottom: -9px; height: 9px; }
+  .mj-tile--xs { --th: 7px; }
+  .mj-tile--stand-north { width: 16px; height: 11px; --sh: 22px; }
+  .mj-tile--stand-side  { width: 11px; height: 15px; --sh: 22px; }
 
   .wall-stack--h,
-  .wall-edge--south .wall-stack--h { width: 16px; height: 24px; }
-  .wall-stack--h .wall-tile-bottom,
-  .wall-edge--south .wall-stack--h .wall-tile-bottom { height: 14px; }
-  .wall-stack--h .wall-tile-top,
-  .wall-edge--south .wall-stack--h .wall-tile-top { height: 18px; }
-  .wall-stack--h.stack-one .wall-tile-bottom,
-  .wall-edge--south .wall-stack--h.stack-one .wall-tile-bottom { height: 17px; }
+  .wall-edge--south .wall-stack--h { width: 16px; height: 22px; --wh: 20px; }
+  .wall-stack--h.stack-one,
+  .wall-edge--south .wall-stack--h.stack-one { --wh: 10px; }
 
-  .wall-stack--v { width: 22px; height: 14px; }
-  .wall-edge--east .wall-stack--v:last-child::after,
-  .wall-edge--west .wall-stack--v:last-child::after { bottom: -9px; height: 9px; }
-  .wall-edge--east .wall-stack--v.stack-one:last-child::after,
-  .wall-edge--west .wall-stack--v.stack-one:last-child::after { bottom: -5px; height: 5px; }
+  .wall-stack--v { width: 22px; height: 15px; --wh: 20px; }
+  .wall-stack--v.stack-one { --wh: 10px; }
 
-  .wall-track--north, .wall-track--south { height: 20px; }
+  .wall-track--north, .wall-track--south { height: 22px; }
   .wall-track--west, .wall-track--east { width: 22px; }
 
   .arena-inner { width: 82px; height: 82px; }
@@ -2401,7 +2664,11 @@ body {
   .wall-label { font-size: 0.54rem; }
   .compass-wedge { font-size: 0.6rem; padding: 1px 6px; }
 
-  .river-west, .river-east { grid-template-rows: repeat(6, 20px); }
+  .river-north, .river-south { width: 136px; }
+  .river-north .mj-tile--xs,
+  .river-south .mj-tile--xs { width: 21px; height: 28px; }
+  .river-west { grid-template-rows: repeat(6, 20px); }
+  .river-east { height: 135px; }
   .river-west .mj-tile--xs,
   .river-east .mj-tile--xs { width: 27px; height: 20px; }
   .river-west .mj-tile--xs .tile-face-img--flat,

@@ -1,4 +1,4 @@
-import { createTileElement, tileLabel } from "/static/tiles_svg.js";
+import { createTileElement, tileLabel } from "/static/tiles_svg.js?v=20261206d";
 import { soundFX } from "/static/sound.js";
 
 const PHASE_CN = {
@@ -725,10 +725,13 @@ function renderPhysicalWall(wallRemaining, stackSizes = []) {
         : isTail
           ? `牌尾区（倒数第 ${totalShown - globalIdx} 叠 · ${sz} 张）`
           : `牌山第 ${globalIdx + 1} 叠（${sz} 张）`;
-      stk.innerHTML =
-        sz >= 2
-          ? `<span class="wall-tile-bottom"></span><span class="wall-tile-top"></span>`
-          : `<span class="wall-tile-bottom"></span>`;
+      stk.innerHTML = `
+        <span class="w3d-shadow"></span>
+        <span class="w3d-front"></span>
+        <span class="w3d-left"></span>
+        <span class="w3d-right"></span>
+        <span class="w3d-top"></span>
+      `;
       edge.el.appendChild(stk);
     }
   }

@@ -102,20 +102,39 @@ export function createTileElement(tileId, options = {}) {
   el.setAttribute("aria-label", tileLabel(tileId));
 
   if (size === "stand-north" || size === "stand-side") {
-    el.innerHTML = `<div class="tile-3d-shell"></div>`;
+    el.innerHTML = `
+      <span class="c3d-shadow"></span>
+      <span class="c3d-front"></span>
+      <span class="c3d-left"></span>
+      <span class="c3d-right"></span>
+      <span class="c3d-top"></span>
+    `;
+  } else if (size === "xs") {
+    const faceHTML = renderTileInnerHTML(tileId, {
+      useStandShell: false,
+      show258: false,
+      calledBadge,
+    });
+    const beaconHTML = latestDiscard ? `<span class="discard-beacon">▼</span>` : "";
+    el.innerHTML = `
+      <span class="c3d-shadow"></span>
+      <span class="c3d-front"></span>
+      <span class="c3d-left"></span>
+      <span class="c3d-right"></span>
+      <span class="c3d-top">${faceHTML}${beaconHTML}</span>
+    `;
   } else {
     el.innerHTML = renderTileInnerHTML(tileId, {
       useStandShell,
       show258: show258 && (size === "lg" || size === "md" || size === "kong"),
       calledBadge,
     });
-  }
-
-  if (latestDiscard) {
-    const beacon = document.createElement("span");
-    beacon.className = "discard-beacon";
-    beacon.textContent = "▼";
-    el.appendChild(beacon);
+    if (latestDiscard) {
+      const beacon = document.createElement("span");
+      beacon.className = "discard-beacon";
+      beacon.textContent = "▼";
+      el.appendChild(beacon);
+    }
   }
 
   if (danger > 0.35 && playable) {
