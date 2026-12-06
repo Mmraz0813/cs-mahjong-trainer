@@ -27,6 +27,7 @@ class Meld:
     meld_type: MeldType
     tiles: Tuple[int, ...]
     from_player: int  # -1 if self (暗补/暗杠), else seat index 0..3
+    called_tile: int = -1  # Exact tile claimed from discard (e.g. eaten tile for CHI)
 
     @property
     def is_chi(self) -> bool:

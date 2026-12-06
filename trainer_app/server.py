@@ -148,6 +148,7 @@ class GameSession:
                         "type": m.meld_type.name,
                         "tiles": list(m.tiles) if (not m.is_concealed or reveal) else [-1, -1, -1, -1],
                         "concealed": m.is_concealed,
+                        "called_tile": m.called_tile,
                     }
                     for m in ps.melds
                 ],
@@ -171,6 +172,7 @@ class GameSession:
         """Convert newly emitted engine events into playable frontend animation frames."""
         new_events = self.env.event_log[self.event_cursor :]
         self.event_cursor = len(self.env.event_log)
+        last_kong_tile: Optional[int] = None
         for evt in new_events:
             etype = evt.get("type", "")
             if etype == "draw":
@@ -199,6 +201,7 @@ class GameSession:
             elif etype in ("kong_an", "kong_ming", "kong_huitou", "chain_kong_an", "chain_kong_huitou"):
                 callout = "开杠!"
                 callout_kind = "kong"
+                last_kong_tile = tile
             elif etype == "kong_flip":
                 callout = "开杠翻牌"
                 callout_kind = "kong"
@@ -218,6 +221,8 @@ class GameSession:
                 "event_type": etype,
                 "seat": actor_seat,
                 "tile": tile,
+                "kong_tile": last_kong_tile if etype == "kong_flip" else None,
+                "used_stack": evt.get("used_stack") if etype == "kong_flip" else None,
                 "flipped": list(evt.get("flipped", [])) if etype == "kong_flip" else [],
                 "dice": list(evt.get("dice", [])) if "dice" in evt else [],
                 "callout": callout,
@@ -337,6 +342,7 @@ def _serialize_session(sess: GameSession, include_hint: bool = False) -> Dict[st
                     "type": m.meld_type.name,
                     "tiles": list(m.tiles) if (not m.is_concealed or reveal_hand) else [-1, -1, -1, -1],
                     "concealed": m.is_concealed,
+                    "called_tile": m.called_tile,
                 }
                 for m in ps.melds
             ],
@@ -350,12 +356,36 @@ def _serialize_session(sess: GameSession, include_hint: bool = False) -> Dict[st
 
     # Offered tile highlight (for CLAIM / QIANG / KONG_FLIP / HAIDI)
     offered_tiles: List[int] = []
+    kong_overlay: Optional[Dict[str, Any]] = None
     if env.phase == Phase.CLAIM_RESPONSE and env._pending_claim is not None:
         offered_tiles = [env._pending_claim.tile]
     elif env.phase == Phase.QIANG_RESPONSE and env._pending_qiang is not None:
         offered_tiles = [env._pending_qiang.tile]
     elif env.phase in (Phase.KONG_FLIP_SELF, Phase.KONG_FLIP_PAO) and env._pending_kong_flip is not None:
-        offered_tiles = list(env._pending_kong_flip.flipped_tiles)
+        pkf = env._pending_kong_flip
+        offered_tiles = list(pkf.flipped_tiles)
+        # Look up dice & kong tile from latest kong_flip / kong_* event
+        kf_dice: List[int] = []
+        kf_kong_tile: Optional[int] = None
+        for evt in reversed(env.event_log):
+            et = evt.get("type", "")
+            if not kf_dice and et == "kong_flip":
+                kf_dice = list(evt.get("dice", []))
+            if kf_kong_tile is None and et in (
+                "kong_an", "kong_ming", "kong_huitou", "chain_kong_an", "chain_kong_huitou"
+            ):
+                kf_kong_tile = evt.get("tile")
+                if kf_dice:
+                    break
+        kong_overlay = {
+            "seat": pkf.actor,
+            "seat_name": seat_names.get(pkf.actor, ""),
+            "kong_tile": kf_kong_tile,
+            "dice": kf_dice,
+            "used_stack": pkf.used_stack,
+            "flipped_tiles": list(pkf.flipped_tiles),
+            "is_pao_phase": env.phase == Phase.KONG_FLIP_PAO,
+        }
     elif env.phase in (Phase.HAIDI_SELF, Phase.HAIDI_PAO) and env._pending_haidi is not None:
         if env._pending_haidi.haidi_tile is not None:
             offered_tiles = [env._pending_haidi.haidi_tile]
@@ -396,6 +426,7 @@ def _serialize_session(sess: GameSession, include_hint: bool = False) -> Dict[st
         "turn_count": env.turn_count,
         "last_drawn_tile": env.last_drawn_tile if (env.active_agent == sess.human_seat and env.phase == Phase.TURN_ACTION) else None,
         "offered_tiles": offered_tiles,
+        "kong_overlay": kong_overlay,
         "can_undo": len(sess.undo_stack) > 0,
         "players": players_payload,
         "legal_actions": [

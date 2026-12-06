@@ -1121,7 +1121,7 @@ class ChangshaMahjongEnv:
             if is_kong_action(act):
                 p = self.players[s]
                 p.hand[tile] -= 3
-                p.melds.append(Meld(MeldType.KONG_MING, (tile, tile, tile, tile), discarder))
+                p.melds.append(Meld(MeldType.KONG_MING, (tile, tile, tile, tile), discarder, called_tile=tile))
                 p.guoshou_hu_min_score = 0
                 self._pop_discard(discarder, tile)
                 self.event_log.append({"type": "kong_ming", "seat": s, "from": discarder, "tile": tile})
@@ -1130,7 +1130,7 @@ class ChangshaMahjongEnv:
             if is_bu_action(act):
                 p = self.players[s]
                 p.hand[tile] -= 3
-                p.melds.append(Meld(MeldType.BU_MING, (tile, tile, tile, tile), discarder))
+                p.melds.append(Meld(MeldType.BU_MING, (tile, tile, tile, tile), discarder, called_tile=tile))
                 p.guoshou_hu_min_score = 0
                 self._pop_discard(discarder, tile)
                 drawn = self.wall.draw_bu()
@@ -1145,7 +1145,7 @@ class ChangshaMahjongEnv:
             if act == ACTION_PENG:
                 p = self.players[s]
                 p.hand[tile] -= 2
-                p.melds.append(Meld(MeldType.PENG, (tile, tile, tile), discarder))
+                p.melds.append(Meld(MeldType.PENG, (tile, tile, tile), discarder, called_tile=tile))
                 p.guoshou_hu_min_score = 0
                 self._pop_discard(discarder, tile)
                 self.current_player = s
@@ -1171,12 +1171,12 @@ class ChangshaMahjongEnv:
                     seq = (tile - 2, tile - 1, tile)
                 p.hand[used[0]] -= 1
                 p.hand[used[1]] -= 1
-                p.melds.append(Meld(MeldType.CHI, seq, discarder))
+                p.melds.append(Meld(MeldType.CHI, seq, discarder, called_tile=tile))
                 p.guoshou_hu_min_score = 0
                 self._pop_discard(discarder, tile)
                 self.current_player = s
                 self.last_drawn_tile = None
-                self.event_log.append({"type": "chi", "seat": s, "from": discarder, "seq": seq})
+                self.event_log.append({"type": "chi", "seat": s, "from": discarder, "seq": seq, "tile": tile})
                 self.phase = Phase.TURN_ACTION
                 self.active_agent = s
                 return

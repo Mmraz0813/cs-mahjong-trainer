@@ -58,8 +58,21 @@
   <main id="view-sparring" class="workspace">
     <section class="table-stage" aria-label="长沙麻将 3D 交互式牌桌">
       <div id="mahjong-table" class="mahjong-table">
-        <!-- Restrained Callout Overlay (吃 / 碰 / 开杠 / 补张 / 起手胡 / 胡!) -->
+        <!-- Restrained Callout Overlay (吃 / 碰 / 补张 / 起手胡 / 胡!) -->
         <div id="vfx-layer" class="vfx-layer" aria-live="polite"></div>
+
+        <!-- Floating Center Open-Kong Popup Window (开杠翻牌居中悬浮窗) -->
+        <div id="kong-float-modal" class="kong-float-modal view-hidden" role="dialog" aria-label="开杠杠牌悬浮窗">
+          <div class="kong-float-header">
+            <span class="kong-float-badge">开杠翻牌</span>
+            <strong id="kong-float-title">开杠杠牌</strong>
+            <span id="kong-float-meld" class="kong-meld-chip"></span>
+          </div>
+          <div id="kong-float-dice" class="kong-dice-row"></div>
+          <div class="kong-tiles-label">本轮翻出的杠牌：</div>
+          <div id="kong-float-tiles" class="kong-tiles-showcase"></div>
+          <div id="kong-float-actions" class="kong-float-actions"></div>
+        </div>
 
         <!-- North (Seat 2) -->
         <div class="seat-north">
@@ -79,10 +92,10 @@
           <div id="melds-3" class="opp-melds opp-melds-vertical"></div>
         </div>
 
-        <!-- Center Arena: 4-Sided 3D Physical Tile Walls (待摸牌山) + 4 Rivers + Compass -->
+        <!-- Center Arena: Realistic 2-Layer Stacked 3D Physical Tile Walls (待摸牌山) + 4 Rivers + Compass -->
         <div class="table-center">
-          <div id="wall-north" class="wall-edge wall-edge--north" title="待摸牌山（北墙）"></div>
-          <div id="wall-west" class="wall-edge wall-edge--west" title="待摸牌山（西墙）"></div>
+          <div id="wall-north" class="wall-edge wall-edge--north" title="待摸双层牌山（北墙）"></div>
+          <div id="wall-west" class="wall-edge wall-edge--west" title="待摸双层牌山（西墙）"></div>
 
           <div class="arena-inner">
             <div id="river-2" class="river river-north"></div>
@@ -92,6 +105,7 @@
               <div class="compass-winds"><span>西</span><span>北</span><span>东</span></div>
               <div id="wall-remaining" class="wall-counter">55</div>
               <div class="wall-label">待摸余牌 · <span id="wall-stacks-label">28 叠</span></div>
+              <div id="wall-tail-note" class="wall-tail-note">双层堆牌 · 金框为牌尾</div>
               <div id="turn-status-pill" class="turn-status-pill">轮到你出牌</div>
               <div id="offered-box" class="offered-spotlight view-hidden">
                 <span id="offered-title">当前响应牌</span>
@@ -103,8 +117,8 @@
             <div id="river-0" class="river river-south"></div>
           </div>
 
-          <div id="wall-east" class="wall-edge wall-edge--east" title="待摸牌山（东墙）"></div>
-          <div id="wall-south" class="wall-edge wall-edge--south" title="待摸牌山（南墙）"></div>
+          <div id="wall-east" class="wall-edge wall-edge--east" title="待摸双层牌山（东墙）"></div>
+          <div id="wall-south" class="wall-edge wall-edge--south" title="待摸双层牌山（南墙）"></div>
         </div>
 
         <!-- East (Seat 1) -->

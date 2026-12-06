@@ -468,7 +468,7 @@ body {
 }
 
 /* ==========================================================================
-   Center Table Arena: 3D Physical Tile Wall (待摸牌山) + 4 Rivers + Compass
+   Center Table Arena: Realistic 2-Layer Stacked 3D Physical Tile Wall (待摸牌山)
    ========================================================================== */
 
 .table-center {
@@ -476,11 +476,11 @@ body {
   grid-row: 2;
   position: relative;
   display: grid;
-  grid-template-rows: 22px 1fr 22px;
-  grid-template-columns: 24px 1fr 24px;
+  grid-template-rows: 28px 1fr 28px;
+  grid-template-columns: 28px 1fr 28px;
   align-items: center;
   justify-items: center;
-  gap: 4px;
+  gap: 5px;
   min-height: 0;
   min-width: 0;
 }
@@ -489,47 +489,88 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  pointer-events: none;
+  gap: 2.5px;
+  pointer-events: auto;
 }
 
 .wall-edge--north { grid-column: 2; grid-row: 1; }
 .wall-edge--south { grid-column: 2; grid-row: 3; }
-.wall-edge--west  { grid-column: 1; grid-row: 2; flex-direction: column; gap: 2px; }
-.wall-edge--east  { grid-column: 3; grid-row: 2; flex-direction: column; gap: 2px; }
+.wall-edge--west  { grid-column: 1; grid-row: 2; flex-direction: column; gap: 2.5px; }
+.wall-edge--east  { grid-column: 3; grid-row: 2; flex-direction: column; gap: 2.5px; }
 
-.wall-block {
+/* Authentic 2-Layer Stacked Physical Mahjong Wall Bricks (上层 + 下层双叠) */
+.wall-stack {
   position: relative;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #2ba176 0%, #176c4d 65%, #0c3d2a 100%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.52);
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  flex-shrink: 0;
+  transition: transform 0.22s ease, opacity 0.22s ease;
 }
 
-.wall-edge--north .wall-block,
-.wall-edge--south .wall-block {
-  width: 22px;
+.wall-stack--h {
+  width: 23px;
+  height: 24px;
+}
+
+.wall-stack--v {
+  width: 24px;
+  height: 21px;
+}
+
+.wall-tile-bottom,
+.wall-tile-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 3.5px;
+  background: linear-gradient(175deg, #2cb17f 0%, #157450 62%, #0b4630 100%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.wall-stack--h .wall-tile-bottom {
+  bottom: 0;
   height: 15px;
+  border-bottom: 3.5px solid #efe5cf;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.62);
 }
 
-.wall-edge--west .wall-block,
-.wall-edge--east .wall-block {
-  width: 16px;
-  height: 19px;
+.wall-stack--h .wall-tile-top {
+  top: 0;
+  height: 14px;
+  border-bottom: 3px solid #f7efdc;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
 }
 
-.wall-block.stack-two {
-  box-shadow:
-    0 2px 0 #ebe3cf,
-    0 5px 0 #0e4a34,
-    0 7px 10px rgba(0, 0, 0, 0.55);
+.wall-stack--v .wall-tile-bottom {
+  bottom: 0;
+  height: 14px;
+  border-bottom: 3px solid #efe5cf;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6);
 }
 
-.wall-block.stack-one {
-  opacity: 0.85;
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 #ebe3cf, 0 4px 6px rgba(0, 0, 0, 0.45);
+.wall-stack--v .wall-tile-top {
+  top: 0;
+  height: 13px;
+  border-bottom: 2.5px solid #f7efdc;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+}
+
+.wall-stack.stack-one {
+  opacity: 0.92;
+}
+
+/* Draw Head (摸牌口): fresh emerald rim on next draw stack */
+.wall-stack--head .wall-tile-top,
+.wall-stack--head.stack-one .wall-tile-bottom {
+  box-shadow: 0 0 0 1.5px #34d399, 0 0 10px rgba(52, 211, 153, 0.65);
+}
+
+/* Tail Zone (牌尾最后几叠 / 杠牌区): warm antique gold highlight */
+.wall-stack--tail .wall-tile-top,
+.wall-stack--tail .wall-tile-bottom {
+  border-color: rgba(242, 207, 126, 0.85);
+}
+.wall-stack--tail .wall-tile-top,
+.wall-stack--tail.stack-one .wall-tile-bottom {
+  box-shadow: 0 0 0 1.3px var(--gold-bright), 0 0 8px rgba(242, 207, 126, 0.45);
 }
 
 .arena-inner {
@@ -573,8 +614,8 @@ body {
 .compass-hub {
   grid-column: 2;
   grid-row: 2;
-  min-width: 150px;
-  padding: 9px 15px;
+  min-width: 158px;
+  padding: 8px 14px;
   border-radius: 14px;
   background: radial-gradient(circle at 50% 30%, rgba(20, 56, 44, 0.92), rgba(7, 22, 17, 0.94));
   border: 2px solid rgba(215, 176, 98, 0.45);
@@ -607,6 +648,18 @@ body {
   font-size: 0.72rem;
   color: #a9c7ba;
   margin-top: 2px;
+}
+
+.wall-tail-note {
+  margin-top: 3px;
+  font-size: 0.67rem;
+  color: rgba(242, 207, 126, 0.85);
+  letter-spacing: 0.02em;
+}
+
+.wall-tail-note--urgent {
+  color: #fca5a5;
+  font-weight: 700;
 }
 
 .turn-status-pill {
@@ -829,18 +882,56 @@ body {
     0 10px 14px rgba(0, 0, 0, 0.5);
 }
 
-/* Plump Standing Chinese 3D Hand Tiles (sculpted jade back lip + carved ivory well!) */
+/* Plump Standing Studio-Rendered 3D Chinese Mahjong Hand Tiles */
 .mj-tile--lg {
   width: var(--tile-lg-w);
   height: var(--tile-lg-h);
-  border-radius: 9px;
-  border-top: 6px solid var(--jade-top);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.95),
-    inset 0 0 0 1.5px rgba(214, 195, 158, 0.35),
-    0 3px 0 #d2c3a4,
-    0 6px 0 #9d8e70,
-    0 11px 18px rgba(0, 0, 0, 0.56);
+}
+
+.mj-tile--kong {
+  width: 74px;
+  height: 98px;
+}
+
+.mj-tile--shell {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.52));
+}
+
+.tile-shell-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  display: block;
+}
+
+.tile-face-img {
+  pointer-events: none;
+  display: block;
+  object-fit: contain;
+}
+
+/* Aligned cleanly onto the front ivory porcelain plane of shell_stand.png */
+.tile-face-img--stand {
+  position: absolute;
+  top: 20%;
+  left: 13%;
+  width: 74%;
+  height: 73%;
+}
+
+/* Crisp full-bleed painted Chinese art on flat river/meld tiles */
+.tile-face-img--flat {
+  width: 89%;
+  height: 89%;
+  position: relative;
+  z-index: 1;
 }
 
 /* Standing 3D North Opponent Tile Back */
@@ -876,27 +967,55 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
-.tile-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
 /* Traditional Subtle Crimson Seal Stamp for 2/5/8 将牌 */
 .badge-258 {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  top: 17%;
+  right: 11%;
   font-family: "Noto Serif SC", serif;
   font-size: 9px;
   line-height: 1;
   padding: 1px 2px;
   border-radius: 2.5px;
-  background: rgba(196, 30, 30, 0.13);
-  border: 0.7px solid rgba(196, 30, 30, 0.42);
+  background: rgba(196, 30, 30, 0.14);
+  border: 0.7px solid rgba(196, 30, 30, 0.45);
   color: #a61b1b;
   font-weight: 800;
   pointer-events: none;
+  z-index: 3;
+}
+
+.mj-tile:not(.mj-tile--shell) .badge-258 {
+  top: 2px;
+  right: 2px;
+}
+
+/* Middle Claimed / Eaten Tile Highlight inside 吃 / 碰 Melds */
+.mj-tile--called-mid {
+  border-color: var(--gold-bright) !important;
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1.2px rgba(242, 207, 126, 0.75),
+    0 2.5px 0 #cbbda0,
+    0 5px 0 #9f7929,
+    0 7px 11px rgba(0, 0, 0, 0.52) !important;
+}
+
+.badge-called {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 3.5px;
+  border-radius: 3px;
+  background: var(--gold-bright);
+  color: #201104;
+  font-size: 8px;
+  line-height: 1.3;
+  font-weight: 900;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  z-index: 4;
 }
 
 .mj-tile--playable {
@@ -906,25 +1025,15 @@ body {
 @media (hover: hover) {
   .mj-tile--playable:hover:not(.mj-tile--selected) {
     transform: translateY(-9px);
-    box-shadow:
-      inset 0 2px 0 rgba(255, 255, 255, 0.95),
-      0 0 0 2px rgba(242, 207, 126, 0.85),
-      0 5px 0 #d2c3a4,
-      0 14px 22px rgba(0, 0, 0, 0.62);
+    filter: drop-shadow(0 0 6px rgba(242, 207, 126, 0.85)) drop-shadow(0 12px 14px rgba(0, 0, 0, 0.65));
     z-index: 8;
   }
 }
 
 /* Selected Hand Tile (lifted, ready to discard on 2nd tap/click!) */
 .mj-tile--selected {
-  transform: translateY(-13px) scale(1.03) !important;
-  border-color: var(--glow-same) !important;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.98),
-    0 0 0 2.5px var(--glow-same),
-    0 0 18px rgba(56, 232, 255, 0.6),
-    0 5px 0 #d2c3a4,
-    0 18px 24px rgba(0, 0, 0, 0.65) !important;
+  transform: translateY(-13px) scale(1.04) !important;
+  filter: drop-shadow(0 0 3px var(--glow-same)) drop-shadow(0 0 12px rgba(56, 232, 255, 0.85)) drop-shadow(0 14px 16px rgba(0, 0, 0, 0.68)) !important;
   z-index: 14 !important;
 }
 
@@ -954,6 +1063,150 @@ body {
 .mj-tile--drawn {
   margin-left: 14px;
   animation: drawDrop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Recommended tile subtle emerald aura */
+.mj-tile--shell.mj-tile--recommended {
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 3px #34d399) drop-shadow(0 0 10px rgba(52, 211, 153, 0.65)) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55));
+  transform: translateY(-5px);
+}
+
+/* ==========================================================================
+   Floating Center Open-Kong Popup Window (开杠翻牌居中悬浮窗)
+   ========================================================================== */
+
+.kong-float-modal {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  z-index: 36;
+  min-width: 280px;
+  max-width: min(440px, 90%);
+  padding: 16px 22px 18px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(16, 40, 31, 0.96) 0%, rgba(8, 22, 17, 0.97) 100%);
+  border: 2px solid var(--gold-bright);
+  box-shadow:
+    0 0 0 1px rgba(255, 240, 190, 0.25),
+    0 0 40px rgba(242, 207, 126, 0.32),
+    0 20px 48px rgba(0, 0, 0, 0.78);
+  text-align: center;
+  animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kong-float-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.kong-float-badge {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #f3cd74 0%, #b57e1f 100%);
+  color: #1c1004;
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.kong-float-header strong {
+  font-family: "Noto Serif SC", serif;
+  font-size: 1.08rem;
+  color: #fff6dc;
+}
+
+.kong-meld-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--gold-dim);
+  color: var(--gold-bright);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.kong-dice-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.kong-die {
+  font-size: 1.55rem;
+  line-height: 1;
+  color: #fff6dc;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.kong-die-plus {
+  color: var(--gold-bright);
+  font-weight: 800;
+}
+
+.kong-dice-text {
+  font-size: 0.78rem;
+  color: #cfe0d8;
+  margin-left: 4px;
+}
+
+.kong-tiles-label {
+  font-size: 0.78rem;
+  color: var(--gold-bright);
+  font-weight: 700;
+  margin-bottom: 10px;
+  letter-spacing: 0.04em;
+}
+
+.kong-tiles-showcase {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-bottom: 8px;
+}
+
+.kong-tile-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(242, 207, 126, 0.08);
+  border: 1px solid rgba(242, 207, 126, 0.35);
+}
+
+.kong-tile-name {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #fff6dc;
+}
+
+.kong-empty-note {
+  font-size: 0.84rem;
+  color: var(--hud-muted);
+  padding: 12px 0;
+}
+
+.kong-float-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.kong-float-actions:empty {
+  display: none;
 }
 
 .mj-tile--recommended {
@@ -1596,10 +1849,8 @@ body {
 
   .mj-tile--stand-north { width: 22px; height: 31px; }
   .mj-tile--stand-side  { width: 20px; height: 25px; }
-  .wall-edge--north .wall-block,
-  .wall-edge--south .wall-block { width: 17px; height: 12px; }
-  .wall-edge--west .wall-block,
-  .wall-edge--east .wall-block  { width: 13px; height: 15px; }
+  .wall-stack--h { width: 18px; height: 20px; }
+  .wall-stack--v { width: 19px; height: 17px; }
 }
 
 /* ==========================================================================
@@ -1668,11 +1919,6 @@ body {
     gap: 2px;
   }
 
-  .mj-tile--lg {
-    border-top-width: 4px;
-    border-radius: 6px;
-  }
-
   .mj-tile--drawn {
     margin-left: 6px;
   }
@@ -1687,14 +1933,26 @@ body {
   .rack-side .mj-tile--stand-side { margin-top: -8px; }
 
   .table-center {
-    grid-template-rows: 16px 1fr 16px;
-    grid-template-columns: 16px 1fr 16px;
+    grid-template-rows: 19px 1fr 19px;
+    grid-template-columns: 19px 1fr 19px;
   }
 
-  .wall-edge--north .wall-block,
-  .wall-edge--south .wall-block { width: 12px; height: 9px; }
-  .wall-edge--west .wall-block,
-  .wall-edge--east .wall-block  { width: 10px; height: 11px; }
+  .wall-stack--h { width: 13px; height: 15px; }
+  .wall-stack--v { width: 14px; height: 13px; }
+  .wall-stack--h .wall-tile-bottom,
+  .wall-stack--h .wall-tile-top { height: 9px; border-bottom-width: 2px; }
+  .wall-stack--v .wall-tile-bottom,
+  .wall-stack--v .wall-tile-top { height: 8px; border-bottom-width: 2px; }
+
+  .mj-tile--kong {
+    width: 58px;
+    height: 76px;
+  }
+
+  .kong-float-modal {
+    min-width: 240px;
+    padding: 12px 14px 14px;
+  }
 
   .compass-hub {
     min-width: 108px;

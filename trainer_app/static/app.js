@@ -373,10 +373,89 @@ function highlightThinkingSeat(seat, statusText) {
   if (pill && statusText) pill.textContent = statusText;
 }
 
+const DICE_GLYPHS = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+function hideKongFloatModal() {
+  const modal = document.getElementById("kong-float-modal");
+  if (modal) modal.classList.add("view-hidden");
+}
+
+function showKongFloatModal(data, actionButtons = []) {
+  const modal = document.getElementById("kong-float-modal");
+  if (!modal || !data) return;
+
+  const seatName = data.seat_name || SEAT_SHORT[data.seat] || "开杠";
+  const isMe = data.seat === 0;
+  document.getElementById("kong-float-title").textContent = isMe
+    ? "你的开杠翻牌"
+    : `${seatName} 开杠翻牌`;
+
+  const meldEl = document.getElementById("kong-float-meld");
+  if (data.kong_tile !== null && data.kong_tile !== undefined && data.kong_tile >= 0) {
+    meldEl.textContent = `杠 ${tileLabel(data.kong_tile)}`;
+    meldEl.classList.remove("view-hidden");
+  } else {
+    meldEl.classList.add("view-hidden");
+  }
+
+  const diceEl = document.getElementById("kong-float-dice");
+  diceEl.innerHTML = "";
+  const dice = data.dice || [];
+  if (dice.length === 2) {
+    const sum = dice[0] + dice[1];
+    const usedStack = data.used_stack ? ` · 取牌尾第 ${data.used_stack} 叠` : "";
+    diceEl.innerHTML = `
+      <span class="kong-die">${DICE_GLYPHS[dice[0]] || dice[0]}</span>
+      <span class="kong-die-plus">+</span>
+      <span class="kong-die">${DICE_GLYPHS[dice[1]] || dice[1]}</span>
+      <span class="kong-dice-text">点数 ${sum}${usedStack}</span>
+    `;
+  }
+
+  const tilesEl = document.getElementById("kong-float-tiles");
+  tilesEl.innerHTML = "";
+  const flipped = data.flipped_tiles || data.flipped || [];
+  if (flipped.length === 0) {
+    tilesEl.innerHTML = `<div class="kong-empty-note">牌尾剩余不足，本轮未翻出杠牌</div>`;
+  } else {
+    flipped.forEach((tid, idx) => {
+      const slot = document.createElement("div");
+      slot.className = "kong-tile-slot";
+      slot.appendChild(createTileElement(tid, { size: "kong", show258: true }));
+      const lbl = document.createElement("span");
+      lbl.className = "kong-tile-name";
+      lbl.textContent = `杠牌${idx + 1} · ${tileLabel(tid)}`;
+      slot.appendChild(lbl);
+      tilesEl.appendChild(slot);
+    });
+  }
+
+  const actEl = document.getElementById("kong-float-actions");
+  actEl.innerHTML = "";
+  for (const sa of actionButtons) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    let cls = "action-btn action-btn--meld";
+    if (sa.action === 85) cls = "action-btn action-btn--hu";
+    else if ((sa.action >= 54 && sa.action <= 80) || sa.action === 89) cls = "action-btn action-btn--kong";
+    else if (sa.action === 86 || sa.action === 88) cls = "action-btn action-btn--pass";
+    btn.className = cls;
+    btn.textContent = sa.label;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      sendPlayerAction(sa.action);
+    });
+    actEl.appendChild(btn);
+  }
+
+  modal.classList.remove("view-hidden");
+}
+
 async function playTimelineFrames(frames, finalState) {
   const token = ++appState.playbackToken;
   appState.playingTimeline = true;
   clearHandSelection();
+  hideKongFloatModal();
   const timing = getSpeedProfile();
 
   const actionBar = document.getElementById("action-bar");
@@ -424,11 +503,22 @@ async function playTimelineFrames(frames, finalState) {
         prependFeedLine(frame.log_text);
       }
 
-      if (frame.callout) {
+      if (et === "kong_flip") {
+        // Dedicated Floating Center Open-Kong Window showing exact flipped Kong tiles!
+        showKongFloatModal({
+          seat,
+          seat_name: SEAT_SHORT[seat] || "",
+          kong_tile: frame.kong_tile,
+          dice: frame.dice || [],
+          used_stack: frame.used_stack,
+          flipped_tiles: frame.flipped || [],
+        });
+        await sleep(timing.kong + 700);
+        if (token !== appState.playbackToken) return;
+        hideKongFloatModal();
+      } else if (frame.callout) {
         let sub = "";
-        if (et === "kong_flip" && frame.flipped && frame.flipped.length > 0) {
-          sub = `摇骰 ${frame.dice.join("+")} 翻出 ${frame.flipped.map(tileLabel).join("、")}`;
-        } else if ((et === "qishou_hu" || et === "zhongtu_sixi") && frame.dice && frame.dice.length > 0) {
+        if ((et === "qishou_hu" || et === "zhongtu_sixi") && frame.dice && frame.dice.length > 0) {
           sub = `摇骰 ${frame.dice.join("、")} 方位翻倍`;
         } else if (frame.tile !== null && frame.tile !== undefined) {
           sub = tileLabel(frame.tile);
@@ -574,38 +664,69 @@ async function handleUndo() {
 }
 
 // =========================================================================
-// 3D Physical Tile Wall (待摸牌山) Renderer
+// 3D Two-Layer Stacked Physical Tile Wall (真实双层堆叠牌山 + 牌尾余牌可视)
 // =========================================================================
 
 function renderPhysicalWall(wallRemaining, stackSizes = []) {
-  const totalStacks = stackSizes.length > 0 ? stackSizes.length : Math.ceil(wallRemaining / 2);
-  document.getElementById("wall-remaining").textContent = String(wallRemaining);
-  document.getElementById("wall-stacks-label").textContent = `${totalStacks} 叠`;
-
-  const edges = [
-    { el: document.getElementById("wall-north"), max: 14 },
-    { el: document.getElementById("wall-east"), max: 10 },
-    { el: document.getElementById("wall-south"), max: 14 },
-    { el: document.getElementById("wall-west"), max: 10 },
-  ];
-
   const sizes =
     stackSizes.length > 0
       ? stackSizes
-      : Array.from({ length: totalStacks }, (_, i) => (i === totalStacks - 1 && wallRemaining % 2 === 1 ? 1 : 2));
+      : Array.from(
+          { length: Math.ceil(wallRemaining / 2) },
+          (_, i, arr) => (i === arr.length - 1 && wallRemaining % 2 === 1 ? 1 : 2)
+        );
+  const totalStacks = sizes.length;
+  document.getElementById("wall-remaining").textContent = String(wallRemaining);
+  document.getElementById("wall-stacks-label").textContent = `${totalStacks} 叠`;
 
-  let cursor = 0;
+  const tailNote = document.getElementById("wall-tail-note");
+  if (tailNote) {
+    if (wallRemaining <= 12) {
+      tailNote.textContent = `尾局余牌 · 最后 ${wallRemaining} 张 (${totalStacks} 叠)`;
+      tailNote.classList.add("wall-tail-note--urgent");
+    } else {
+      const tailStacks = Math.min(4, totalStacks);
+      const tailTiles = sizes.slice(totalStacks - tailStacks).reduce((a, b) => a + b, 0);
+      tailNote.textContent = `双层牌山 · 牌尾金框 ${tailTiles} 张`;
+      tailNote.classList.remove("wall-tail-note--urgent");
+    }
+  }
+
+  // Distribute remaining stacks clockwise across all 4 walls around the center box
+  // North -> East -> South -> West so stacked walls frame the discard arena like a real table!
+  const edges = [
+    { el: document.getElementById("wall-north"), max: 14, orient: "h" },
+    { el: document.getElementById("wall-east"), max: 10, orient: "v" },
+    { el: document.getElementById("wall-south"), max: 14, orient: "h" },
+    { el: document.getElementById("wall-west"), max: 10, orient: "v" },
+  ];
+
   const capacity = edges.reduce((acc, e) => acc + e.max, 0);
   const displaySizes = sizes.length > capacity ? sizes.slice(sizes.length - capacity) : sizes;
+  const totalShown = displaySizes.length;
+  const tailStartIdx = Math.max(0, totalShown - 4);
 
+  let cursor = 0;
   for (const edge of edges) {
     edge.el.innerHTML = "";
-    const take = Math.min(edge.max, Math.max(0, displaySizes.length - cursor));
+    const take = Math.min(edge.max, Math.max(0, totalShown - cursor));
     for (let i = 0; i < take; i++) {
+      const globalIdx = cursor;
       const sz = displaySizes[cursor++];
-      const blk = document.createElement("div");
-      blk.className = `wall-block ${sz >= 2 ? "stack-two" : "stack-one"}`;
-      edge.el.appendChild(blk);
+      const stk = document.createElement("div");
+      const isHead = globalIdx === 0;
+      const isTail = globalIdx >= tailStartIdx;
+      stk.className = `wall-stack wall-stack--${edge.orient} ${sz >= 2 ? "stack-two" : "stack-one"}${isHead ? " wall-stack--head" : ""}${isTail ? " wall-stack--tail" : ""}`;
+      stk.title = isHead
+        ? `摸牌口（第 1 叠 · ${sz} 张）`
+        : isTail
+          ? `牌尾区（倒数第 ${totalShown - globalIdx} 叠 · ${sz} 张）`
+          : `牌山第 ${globalIdx + 1} 叠（${sz} 张）`;
+      stk.innerHTML =
+        sz >= 2
+          ? `<span class="wall-tile-bottom"></span><span class="wall-tile-top"></span>`
+          : `<span class="wall-tile-bottom"></span>`;
+      edge.el.appendChild(stk);
     }
   }
 }
@@ -648,9 +769,18 @@ function renderGame(st, opts = {}) {
   renderPhysicalWall(st.wall_remaining, st.wall_stack_sizes || []);
   document.getElementById("turn-status-pill").textContent = PHASE_CN[st.phase] || st.phase;
 
+  // Floating Center Kong Popup when awaiting human response on flipped Kong tiles
+  const hasKongModal = Boolean(st.kong_overlay && !st.done && !opts.hideHumanControls);
+  if (hasKongModal) {
+    const specialActs = (st.legal_actions || []).filter((la) => !la.is_discard);
+    showKongFloatModal(st.kong_overlay, specialActs);
+  } else {
+    hideKongFloatModal();
+  }
+
   const offeredBox = document.getElementById("offered-box");
   const offeredTilesEl = document.getElementById("offered-tiles");
-  if (st.offered_tiles && st.offered_tiles.length > 0 && !st.done && !opts.hideHumanControls) {
+  if (!hasKongModal && st.offered_tiles && st.offered_tiles.length > 0 && !st.done && !opts.hideHumanControls) {
     offeredBox.classList.remove("view-hidden");
     offeredTilesEl.innerHTML = "";
     for (const t of st.offered_tiles) {
@@ -697,9 +827,38 @@ function renderMelds(container, melds, size) {
   for (const m of melds) {
     const grp = document.createElement("div");
     grp.className = "meld-group";
-    for (const t of m.tiles) {
-      grp.appendChild(createTileElement(t, { size, show258: false }));
+
+    // Authentic Chinese Mahjong Chi display: ALWAYS place the eaten tile in the MIDDLE!
+    let orderedTiles = [...m.tiles];
+    let middleCalledIdx = -1;
+
+    if (m.type === "CHI" && orderedTiles.length === 3) {
+      const ct = m.called_tile;
+      if (ct !== undefined && ct !== null && ct >= 0) {
+        const pos = orderedTiles.indexOf(ct);
+        if (pos !== -1) {
+          const partners = orderedTiles.filter((_, i) => i !== pos);
+          orderedTiles = [partners[0], ct, partners[1]];
+          middleCalledIdx = 1;
+        }
+      } else {
+        middleCalledIdx = 1;
+      }
+    } else if (m.type === "PENG" && orderedTiles.length === 3) {
+      middleCalledIdx = 1;
     }
+
+    orderedTiles.forEach((t, idx) => {
+      const isMiddleCalled = idx === middleCalledIdx;
+      grp.appendChild(
+        createTileElement(t, {
+          size,
+          show258: false,
+          calledHighlight: isMiddleCalled,
+          calledBadge: isMiddleCalled && m.type === "CHI" ? "吃" : "",
+        })
+      );
+    });
     container.appendChild(grp);
   }
 }
@@ -759,10 +918,11 @@ function renderHumanHandAndActions(st, hideControls = false) {
 
   const legalDiscardMap = new Map();
   const specialActions = [];
+  const hasKongModal = Boolean(st.kong_overlay && !st.done && !hideControls);
   if (!hideControls) {
     for (const la of st.legal_actions) {
       if (la.is_discard) legalDiscardMap.set(la.tile, la.action);
-      else specialActions.push(la);
+      else if (!hasKongModal) specialActions.push(la);
     }
   }
 
