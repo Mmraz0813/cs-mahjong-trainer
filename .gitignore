@@ -5,6 +5,11 @@ __pycache__/
 *.nbi
 .pytest_cache/
 *.pt
+!checkpoints/sl/tier1_rookie.pt
+!checkpoints/sl/tier2_normal.pt
+!checkpoints/sl/tier3_medium.pt
+!checkpoints/rl/tier4_expert.pt
+!checkpoints/master/tier5_master.pt
 *.onnx
 *.npz
 .DS_Store
