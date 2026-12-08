@@ -51,8 +51,31 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 # ---------------------------------------------------------------------------
-# Global AI Roster & Session Store
+# Global AI Roster (All Historical & Latest Neural Models + White-Box EV Bots)
 # ---------------------------------------------------------------------------
+
+EXTRA_NEURAL_SPECS = [
+    ("master_v3", "Lv.6 雀圣 · Master v3 (最新)", "雀圣v3", "master_v3/tier5_master.pt", True, 1.0, 0.0, "latest"),
+    ("master_v2_90", "历史镜像 · Master v2 (Iter 90 · Elo1581)", "镜像v2-90", "archive/master_v2_iter90.pt", True, 1.0, 0.0, "archive"),
+    ("sprint_v1", "历史镜像 · Master Sprint v1 (Iter 15)", "镜像v1-15", "archive/sprint_v1_best.pt", True, 1.0, 0.0, "archive"),
+    ("rl_v1", "历史镜像 · 早期 RL v1 (Iter 60)", "早期RL", "archive/rl_v1_master.pt", True, 1.0, 0.0, "archive"),
+]
+
+MODEL_SHORT_LABELS: Dict[str, str] = {
+    "master_v3": "雀圣v3",
+    "master": "大师v2",
+    "master_v2_90": "v2-90",
+    "sprint_v1": "v1-15",
+    "rl_v1": "早期RL",
+    "expert": "高手Lv4",
+    "medium": "中等Lv3",
+    "normal": "普通Lv2",
+    "rookie": "菜鸟Lv1",
+    "wb_aggressive": "白盒大胡",
+    "wb_ev": "白盒EV",
+    "wb_rookie": "白盒新手",
+}
+
 
 def _init_ai_ecosystem():
     try:
@@ -61,6 +84,8 @@ def _init_ai_ecosystem():
         torch.set_num_threads(1)
     except Exception:
         pass
+    from cs_mahjong.ai.models.tier_roster import TierSpec
+
     roster: Dict[str, TierPlayer] = {}
     if CKPT_ROOT.exists():
         try:
@@ -68,9 +93,21 @@ def _init_ai_ecosystem():
         except Exception:
             roster = {}
 
+        for tid, label_cn, _short, rel_p, greedy, temp, eps, _grp in EXTRA_NEURAL_SPECS:
+            p = CKPT_ROOT / rel_p
+            if p.exists():
+                try:
+                    agent = NeuralPolicyAgent.from_checkpoint(str(p), device="cpu")
+                    spec = TierSpec(tid, label_cn, rel_p, greedy, temp, eps, label_cn)
+                    roster[tid] = TierPlayer(spec=spec, neural=agent)
+                except Exception:
+                    pass
+
     master_neural: Optional[NeuralPolicyAgent] = None
-    if "master" in roster and roster["master"].neural is not None:
-        master_neural = roster["master"].neural
+    for pref in ("master_v3", "master", "master_v2_90"):
+        if pref in roster and roster[pref].neural is not None:
+            master_neural = roster[pref].neural
+            break
 
     ev_default = ShantenEVAgent(defense_weight=1.0, dahu_preference=1.0, kong_aggressiveness=1.0)
     ev_rookie = ShantenEVAgent(defense_weight=0.15, dahu_preference=0.5, kong_aggressiveness=0.5)
@@ -88,40 +125,213 @@ def _init_ai_ecosystem():
 NEURAL_ROSTER, COACH, DRILL_GEN, WHITEBOX_BOTS = _init_ai_ecosystem()
 
 
+def _model_short_label(tier_id: str) -> str:
+    return MODEL_SHORT_LABELS.get(tier_id, tier_id)
+
+
 class GameSession:
-    """In-memory live sparring table session with Undo history, review log & step-by-step playback frames."""
+    """In-memory multi-hand sparring series with per-seat AI models, Undo history & full series review."""
 
     def __init__(
         self,
         session_id: str,
         opponent_tier: str = "wb_ev",
+        seat_tiers: Optional[Dict[int, str]] = None,
+        total_hands: int = 16,
         intercept_blunder: bool = True,
         dealer: int = 0,
         seed: Optional[int] = None,
     ) -> None:
         self.session_id = session_id
         self.opponent_tier = opponent_tier
+        self.seat_tiers: Dict[int, str] = {
+            1: (seat_tiers or {}).get(1, opponent_tier),
+            2: (seat_tiers or {}).get(2, opponent_tier),
+            3: (seat_tiers or {}).get(3, opponent_tier),
+        }
+        self.total_hands = max(0, int(total_hands))  # 0 = unlimited free play
+        self.hand_index = 1
+        self.current_dealer = dealer % 4
         self.intercept_blunder = intercept_blunder
         self.human_seat = 0
         self.rng = np.random.default_rng(seed)
 
-        cfg = RuleConfig.from_yaml(RULE_YAML) if RULE_YAML.exists() else RuleConfig()
-        cfg.expected_niao_reward = False  # Real dice & bird flips for authentic table play!
-        self.env = ChangshaMahjongEnv(cfg, seed=int(self.rng.integers(1, 10_000_000)))
-        self.env.reset(dealer=dealer)
+        # Multi-hand series accumulators
+        self.cumulative_scores: List[float] = [0.0, 0.0, 0.0, 0.0]
+        self.seat_wins: List[int] = [0, 0, 0, 0]
+        self.seat_deal_ins: List[int] = [0, 0, 0, 0]
+        self.hand_history: List[Dict[str, Any]] = []
+        self._hand_recorded: bool = False
 
+        self.cfg = RuleConfig.from_yaml(RULE_YAML) if RULE_YAML.exists() else RuleConfig()
+        self.cfg.expected_niao_reward = False  # Real dice & bird flips for authentic table play!
+        self._reset_current_hand(self.current_dealer)
+
+    def _reset_current_hand(self, dealer: int) -> None:
+        self.current_dealer = dealer % 4
+        self.env = ChangshaMahjongEnv(self.cfg, seed=int(self.rng.integers(1, 10_000_000)))
+        self.env.reset(dealer=self.current_dealer)
         self.turn_records: List[TurnRecord] = []
         self.undo_stack: List[Dict[str, Any]] = []
         self.last_eval: Optional[Dict[str, Any]] = None
         self.event_cursor: int = 0
         self.pending_frames: List[Dict[str, Any]] = []
+        self._hand_recorded = False
 
         # Record any opening-hand (起手胡) events as initial dramatic playback frames
         self._capture_new_events_as_frames()
         self.advance_ai_turns()
+        self._record_hand_if_done()
+
+    def start_next_hand(self) -> bool:
+        """Advance to the next hand in the series (rotates dealer clockwise)."""
+        if self.total_hands > 0 and len(self.hand_history) >= self.total_hands:
+            return False
+        self.hand_index = len(self.hand_history) + 1
+        next_dealer = (self.current_dealer + 1) % 4
+        self._reset_current_hand(next_dealer)
+        return True
+
+    def _record_hand_if_done(self) -> None:
+        """Commit a finished hand exactly once into the multi-hand series ledger."""
+        if not self.env.done or self._hand_recorded:
+            return
+        self._hand_recorded = True
+        env = self.env
+        rscores = [round(float(x), 1) for x in env.round_scores]
+        for s in range(4):
+            self.cumulative_scores[s] = round(self.cumulative_scores[s] + rscores[s], 1)
+            if s in env.winners:
+                self.seat_wins[s] += 1
+        if env.winners and env.loser is not None and 0 <= int(env.loser) < 4:
+            self.seat_deal_ins[int(env.loser)] += 1
+
+        rev = asdict(COACH.summarize_hand_review(self.turn_records))
+        human_won = self.human_seat in env.winners
+        human_zimo = human_won and (env.loser is None)
+        human_dahu = bool(human_won and env.win_details.get(self.human_seat) and env.win_details[self.human_seat].is_dahu)
+        human_deal_in = bool(env.winners and env.loser == self.human_seat)
+
+        blunders_with_hand = []
+        for b in rev.get("key_blunders", []):
+            item = dict(b)
+            item["hand_index"] = self.hand_index
+            blunders_with_hand.append(item)
+
+        tot_dec = int(rev.get("total_decisions", 0))
+        tot_ev_loss = float(rev.get("total_ev_loss", 0.0))
+
+        self.hand_history.append({
+            "hand_index": self.hand_index,
+            "dealer": self.current_dealer,
+            "winners": list(env.winners),
+            "loser": env.loser,
+            "round_scores": rscores,
+            "human_score": rscores[self.human_seat],
+            "human_won": human_won,
+            "human_zimo": human_zimo,
+            "human_dahu": human_dahu,
+            "human_deal_in": human_deal_in,
+            "total_decisions": tot_dec,
+            "green_count": int(rev.get("green_count", 0)),
+            "yellow_count": int(rev.get("yellow_count", 0)),
+            "red_count": int(rev.get("red_count", 0)),
+            "total_ev_loss": tot_ev_loss,
+            "top_blunders": blunders_with_hand,
+        })
+
+    def get_series_summary(self) -> Dict[str, Any]:
+        """Compute live multi-hand series standings, win/deal-in rates, accuracy & top blunders."""
+        seat_names = {0: "你（南）", 1: "下家（东）", 2: "对家（北）", 3: "上家（西）"}
+        completed = len(self.hand_history)
+        denom = max(1, completed)
+
+        rankings = []
+        for s in range(4):
+            ai_lbl = "玩家本人" if s == 0 else _model_short_label(self.seat_tiers[s])
+            rankings.append({
+                "seat": s,
+                "name": seat_names[s],
+                "ai_label": ai_lbl,
+                "tier_id": "human" if s == 0 else self.seat_tiers[s],
+                "total_score": round(self.cumulative_scores[s], 1),
+                "wins": self.seat_wins[s],
+                "deal_ins": self.seat_deal_ins[s],
+                "win_rate": round(100.0 * self.seat_wins[s] / denom, 1) if completed > 0 else 0.0,
+                "deal_in_rate": round(100.0 * self.seat_deal_ins[s] / denom, 1) if completed > 0 else 0.0,
+            })
+        rankings.sort(key=lambda r: (-r["total_score"], -r["wins"], r["seat"]))
+
+        h_wins = sum(1 for h in self.hand_history if h["human_won"])
+        h_zimo = sum(1 for h in self.hand_history if h["human_zimo"])
+        h_dahu = sum(1 for h in self.hand_history if h["human_dahu"])
+        h_di = sum(1 for h in self.hand_history if h["human_deal_in"])
+        h_dec = sum(h["total_decisions"] for h in self.hand_history)
+        h_green = sum(h["green_count"] for h in self.hand_history)
+        h_yellow = sum(h["yellow_count"] for h in self.hand_history)
+        h_red = sum(h["red_count"] for h in self.hand_history)
+        sum_ev_loss = sum(h["total_ev_loss"] for h in self.hand_history)
+        avg_ev_loss = round(sum_ev_loss / max(1, h_dec), 3) if h_dec > 0 else 0.0
+        acc_rate = round(100.0 * h_green / max(1, h_dec), 1) if h_dec > 0 else 100.0
+
+        all_blunders: List[Dict[str, Any]] = []
+        for h in self.hand_history:
+            all_blunders.extend(h.get("top_blunders", []))
+        all_blunders.sort(key=lambda b: float(b.get("ev_loss", 0.0)), reverse=True)
+
+        # Overall series grade (S / A / B / C)
+        if completed == 0:
+            grade = "—"
+        elif acc_rate >= 82.0 and h_red <= max(1, completed // 4) and self.cumulative_scores[0] >= 0:
+            grade = "S"
+        elif acc_rate >= 70.0 and self.cumulative_scores[0] >= -10:
+            grade = "A"
+        elif acc_rate >= 55.0:
+            grade = "B"
+        else:
+            grade = "C"
+
+        return {
+            "hand_index": self.hand_index,
+            "total_hands": self.total_hands,
+            "hands_completed": completed,
+            "series_finished": self.total_hands > 0 and completed >= self.total_hands,
+            "cumulative_scores": [round(x, 1) for x in self.cumulative_scores],
+            "rankings": rankings,
+            "human_stats": {
+                "hands": completed,
+                "wins": h_wins,
+                "win_rate": round(100.0 * h_wins / denom, 1) if completed > 0 else 0.0,
+                "zimo_count": h_zimo,
+                "dahu_count": h_dahu,
+                "deal_ins": h_di,
+                "deal_in_rate": round(100.0 * h_di / denom, 1) if completed > 0 else 0.0,
+                "total_score": round(self.cumulative_scores[0], 1),
+                "avg_score": round(self.cumulative_scores[0] / denom, 2) if completed > 0 else 0.0,
+                "total_decisions": h_dec,
+                "green_count": h_green,
+                "yellow_count": h_yellow,
+                "red_count": h_red,
+                "accuracy_rate": acc_rate,
+                "avg_ev_loss": avg_ev_loss,
+                "grade": grade,
+            },
+            "worst_blunders": all_blunders[:8],
+            "hand_history": [
+                {
+                    "hand_index": h["hand_index"],
+                    "human_score": h["human_score"],
+                    "human_won": h["human_won"],
+                    "human_deal_in": h["human_deal_in"],
+                    "red_count": h["red_count"],
+                    "round_scores": h["round_scores"],
+                }
+                for h in self.hand_history
+            ],
+        }
 
     def _select_ai_action(self, seat: int) -> int:
-        tier = self.opponent_tier
+        tier = self.seat_tiers.get(seat, self.opponent_tier)
         if tier in NEURAL_ROSTER:
             return NEURAL_ROSTER[tier].select_action(self.env, seat, self.rng)
         if tier in WHITEBOX_BOTS:
@@ -139,6 +349,7 @@ class GameSession:
             players_snap.append({
                 "seat": s,
                 "name": seat_names[s],
+                "ai_label": "" if s == 0 else _model_short_label(self.seat_tiers[s]),
                 "is_dealer": s == env.dealer,
                 "is_active": (not env.done) and (env.active_agent == s),
                 "hand_count": int(ps.hand.sum()),
@@ -158,6 +369,7 @@ class GameSession:
                 "is_kong_locked": ps.is_kong_locked,
                 "kong_count": ps.kong_count,
                 "round_score": round(float(ps.round_score), 1),
+                "total_score": round(self.cumulative_scores[s] + (0.0 if self._hand_recorded else float(ps.round_score)), 1),
             })
         return {
             "wall_remaining": env.wall.remaining,
@@ -173,8 +385,16 @@ class GameSession:
         """Convert newly emitted engine events into playable frontend animation frames."""
         new_events = self.env.event_log[self.event_cursor :]
         self.event_cursor = len(self.env.event_log)
+        # Identify any draw events for the human seat inside this step batch (e.g. Seat 3 discards
+        # and engine immediately draws Seat 0's next tile). Frames emitted *before* that draw must
+        # not prematurely leak the newly drawn tile into Seat 0's sorted hand snapshot.
+        human_draws: List[Tuple[int, int]] = [
+            (i, int(e["tile"]))
+            for i, e in enumerate(new_events)
+            if e.get("type") == "draw" and e.get("seat") == self.human_seat and e.get("tile") is not None
+        ]
         last_kong_tile: Optional[int] = None
-        for evt in new_events:
+        for idx, evt in enumerate(new_events):
             etype = evt.get("type", "")
             if etype == "draw":
                 # Draws are implicit right before discard; skip extra frame unless needed
@@ -218,6 +438,18 @@ class GameSession:
                 callout = "荒庄"
                 callout_kind = "normal"
 
+            snap = self._lightweight_board_snapshot()
+            # Strip any tile that Seat 0 only draws *after* this event so it never flashes
+            # inside Seat 0's sorted hand before Seat 0's actual draw beat.
+            for draw_idx, drawn_t in human_draws:
+                if draw_idx > idx:
+                    hp = snap["players"][self.human_seat]
+                    ht = hp["hand_tiles"]
+                    if drawn_t in ht:
+                        ht.remove(drawn_t)
+                        hp["hand_count"] = max(0, hp["hand_count"] - 1)
+                        snap["wall_remaining"] = int(snap["wall_remaining"]) + 1
+
             self.pending_frames.append({
                 "event_type": etype,
                 "seat": actor_seat,
@@ -229,7 +461,7 @@ class GameSession:
                 "callout": callout,
                 "callout_kind": callout_kind,
                 "log_text": _format_event_cn(evt),
-                "snapshot": self._lightweight_board_snapshot(),
+                "snapshot": snap,
             })
 
     def pop_pending_frames(self) -> List[Dict[str, Any]]:
@@ -245,6 +477,7 @@ class GameSession:
             self.env.step(act)
             self._capture_new_events_as_frames()
             guard += 1
+        self._record_hand_if_done()
 
     def push_undo_snapshot(self) -> None:
         self.undo_stack.append({
@@ -259,6 +492,16 @@ class GameSession:
     def pop_undo(self) -> bool:
         if not self.undo_stack:
             return False
+        # Roll back series ledger if undoing after a hand had already completed
+        if self._hand_recorded and self.hand_history:
+            last_h = self.hand_history.pop()
+            for s in range(4):
+                self.cumulative_scores[s] = round(self.cumulative_scores[s] - last_h["round_scores"][s], 1)
+                if s in last_h["winners"]:
+                    self.seat_wins[s] = max(0, self.seat_wins[s] - 1)
+            if last_h["winners"] and last_h["loser"] is not None and 0 <= int(last_h["loser"]) < 4:
+                self.seat_deal_ins[int(last_h["loser"])] = max(0, self.seat_deal_ins[int(last_h["loser"])] - 1)
+            self._hand_recorded = False
         snap = self.undo_stack.pop()
         self.env = snap["env"]
         self.turn_records = snap["turn_records"]
@@ -334,6 +577,8 @@ def _serialize_session(sess: GameSession, include_hint: bool = False) -> Dict[st
         players_payload.append({
             "seat": s,
             "name": seat_names[s],
+            "ai_label": "" if s == 0 else _model_short_label(sess.seat_tiers[s]),
+            "tier_id": "human" if s == 0 else sess.seat_tiers[s],
             "is_dealer": s == env.dealer,
             "is_active": (not env.done) and (env.active_agent == s),
             "hand_count": int(ps.hand.sum()),
@@ -353,6 +598,7 @@ def _serialize_session(sess: GameSession, include_hint: bool = False) -> Dict[st
             "is_kong_locked": ps.is_kong_locked,
             "kong_count": ps.kong_count,
             "round_score": round(float(ps.round_score), 1),
+            "total_score": round(sess.cumulative_scores[s] + (0.0 if sess._hand_recorded else float(ps.round_score)), 1),
         })
 
     # Offered tile highlight (for CLAIM / QIANG / KONG_FLIP / HAIDI)
@@ -418,6 +664,8 @@ def _serialize_session(sess: GameSession, include_hint: bool = False) -> Dict[st
     return {
         "session_id": sess.session_id,
         "opponent_tier": sess.opponent_tier,
+        "seat_tiers": {str(k): v for k, v in sess.seat_tiers.items()},
+        "seat_tier_labels": {str(k): _model_short_label(v) for k, v in sess.seat_tiers.items()},
         "intercept_blunder": sess.intercept_blunder,
         "phase": env.phase.name,
         "done": env.done,
@@ -445,6 +693,7 @@ def _serialize_session(sess: GameSession, include_hint: bool = False) -> Dict[st
         "recent_logs": recent_logs[-12:],
         "timeline_frames": sess.pop_pending_frames(),
         "win_summary": win_summary,
+        "series": sess.get_series_summary(),
     }
 
 
@@ -454,6 +703,8 @@ def _serialize_session(sess: GameSession, include_hint: bool = False) -> Dict[st
 
 class NewGameReq(BaseModel):
     opponent_tier: str = "wb_ev"
+    seat_tiers: Optional[Dict[str, str]] = None
+    total_hands: int = 16
     intercept_blunder: bool = True
     show_hint: bool = False
     dealer: int = 0
@@ -491,20 +742,63 @@ def index():
 
 @app.get("/api/status")
 def api_status():
-    tiers = [
-        {"id": "wb_rookie", "label": "白盒·新手陪练", "type": "whitebox", "ready": True},
-        {"id": "wb_ev", "label": "白盒·标准EV熟手", "type": "whitebox", "ready": True},
-        {"id": "wb_aggressive", "label": "白盒·激进大胡流", "type": "whitebox", "ready": True},
-    ]
-    for spec in TIER_SPECS:
+    tiers: List[Dict[str, Any]] = []
+
+    # 1. Latest Master v3 & Master v2
+    if "master_v3" in NEURAL_ROSTER:
+        tiers.append({
+            "id": "master_v3",
+            "label": "Lv.6 雀圣 · Master v3 (最新 · 37.5%胜率)",
+            "short_label": "雀圣v3",
+            "group": "最新顶级神经模型",
+            "type": "neural",
+            "ready": True,
+        })
+    tiers.append({
+        "id": "master",
+        "label": "Lv.5 大师 · Master v2 (Iter 248 · 强攻版)",
+        "short_label": "大师v2",
+        "group": "最新顶级神经模型",
+        "type": "neural",
+        "ready": "master" in NEURAL_ROSTER,
+    })
+
+    # 2. Historical archive neural snapshots
+    for tid, label_cn, short_lbl, _rel, _g, _t, _e, grp in EXTRA_NEURAL_SPECS:
+        if grp == "archive":
+            tiers.append({
+                "id": tid,
+                "label": label_cn,
+                "short_label": short_lbl,
+                "group": "历史镜像神经模型",
+                "type": "neural",
+                "ready": tid in NEURAL_ROSTER,
+            })
+
+    # 3. Standard Lv.4 -> Lv.1 ladder tiers
+    for spec in reversed(TIER_SPECS):
+        if spec.tier_id == "master":
+            continue
         tiers.append({
             "id": spec.tier_id,
             "label": f"{spec.label_cn}（神经模型）",
+            "short_label": _model_short_label(spec.tier_id),
+            "group": "段位梯度神经模型",
             "type": "neural",
             "ready": spec.tier_id in NEURAL_ROSTER,
         })
+
+    # 4. Built-in White-Box EV bots
+    tiers.extend([
+        {"id": "wb_aggressive", "label": "白盒·激进大胡流", "short_label": "白盒大胡", "group": "白盒规则模型", "type": "whitebox", "ready": True},
+        {"id": "wb_ev", "label": "白盒·标准EV熟手", "short_label": "白盒EV", "group": "白盒规则模型", "type": "whitebox", "ready": True},
+        {"id": "wb_rookie", "label": "白盒·新手陪练", "short_label": "白盒新手", "group": "白盒规则模型", "type": "whitebox", "ready": True},
+    ])
+
+    default_tier = "master_v3" if "master_v3" in NEURAL_ROSTER else ("master" if "master" in NEURAL_ROSTER else "wb_ev")
     return {
         "rule_version": "1.0",
+        "default_tier": default_tier,
         "neural_tiers_loaded": list(NEURAL_ROSTER.keys()),
         "tiers": tiers,
     }
@@ -513,9 +807,21 @@ def api_status():
 @app.post("/api/game/new")
 def api_game_new(req: NewGameReq):
     sid = uuid.uuid4().hex[:12]
+    parsed_seats: Optional[Dict[int, str]] = None
+    if req.seat_tiers:
+        parsed_seats = {}
+        for k, v in req.seat_tiers.items():
+            try:
+                sk = int(k)
+                if sk in (1, 2, 3) and v:
+                    parsed_seats[sk] = str(v)
+            except ValueError:
+                pass
     sess = GameSession(
         session_id=sid,
         opponent_tier=req.opponent_tier,
+        seat_tiers=parsed_seats,
+        total_hands=req.total_hands,
         intercept_blunder=req.intercept_blunder,
         dealer=req.dealer % 4,
     )
@@ -523,6 +829,19 @@ def api_game_new(req: NewGameReq):
         oldest = next(iter(SESSIONS))
         SESSIONS.pop(oldest, None)
     SESSIONS[sid] = sess
+    return _serialize_session(sess, include_hint=req.show_hint)
+
+
+@app.post("/api/game/next_hand")
+def api_game_next_hand(req: SessionReq):
+    sess = SESSIONS.get(req.session_id)
+    if sess is None:
+        raise HTTPException(status_code=404, detail="对局会话不存在，请开启新的一轮")
+    if not sess.env.done:
+        raise HTTPException(status_code=400, detail="当前局尚未结束")
+    advanced = sess.start_next_hand()
+    if not advanced:
+        raise HTTPException(status_code=400, detail="本轮场次已全部打完，请查看终局战绩或开启新一轮")
     return _serialize_session(sess, include_hint=req.show_hint)
 
 

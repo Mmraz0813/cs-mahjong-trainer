@@ -15,6 +15,8 @@ const PHASE_CN = {
 
 const SEAT_SHORT = { 0: "你", 1: "下家", 2: "对家", 3: "上家" };
 
+const MATCH_CFG_KEY = "cs_mahjong_match_cfg_v1";
+
 const appState = {
   mode: "sparring",
   sessionId: null,
@@ -28,6 +30,11 @@ const appState = {
   playbackToken: 0,
   latestDiscardSeat: -1,
   chiPreviewTiles: new Set(),
+  // Multi-hand series & per-seat opponent AI config
+  tiersCatalog: [],
+  defaultTier: "master_v3",
+  totalHands: 16,
+  seatTiers: { 1: "master_v3", 2: "master_v3", 3: "master_v3" },
   // Two-step select-then-discard & table-wide same-tile highlighting
   selectedHandIndex: null,
   selectedTileId: null,
@@ -50,6 +57,8 @@ const chkIntercept = document.getElementById("chk-intercept");
 const chkHint = document.getElementById("chk-hint");
 const btnUndo = document.getElementById("btn-undo");
 const btnNewGame = document.getElementById("btn-new-game");
+const btnMatchSetup = document.getElementById("btn-match-setup");
+const btnSeriesReport = document.getElementById("btn-series-report");
 const btnToggleCoach = document.getElementById("btn-toggle-coach");
 const btnCloseCoach = document.getElementById("btn-close-coach");
 const coachPanel = document.getElementById("coach-panel");
@@ -61,6 +70,8 @@ const drillSelectionHint = document.getElementById("drill-selection-hint");
 
 const modalBlunder = document.getElementById("modal-blunder");
 const modalReview = document.getElementById("modal-review");
+const modalMatchSetup = document.getElementById("modal-match-setup");
+const modalSeriesSummary = document.getElementById("modal-series-summary");
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -77,6 +88,85 @@ async function apiPost(url, body = {}) {
   return res.json();
 }
 
+function populateTierSelect(selectEl, tiers, selectedId) {
+  if (!selectEl) return;
+  selectEl.innerHTML = "";
+  const groups = new Map();
+  for (const t of tiers) {
+    const gName = t.group || "AI 模型";
+    if (!groups.has(gName)) groups.set(gName, []);
+    groups.get(gName).push(t);
+  }
+  for (const [gName, list] of groups.entries()) {
+    const og = document.createElement("optgroup");
+    og.label = gName;
+    for (const t of list) {
+      const opt = document.createElement("option");
+      opt.value = t.id;
+      opt.textContent = t.ready ? t.label : `${t.label}（未就绪）`;
+      opt.disabled = !t.ready;
+      if (t.id === selectedId) opt.selected = true;
+      og.appendChild(opt);
+    }
+    selectEl.appendChild(og);
+  }
+  if (selectedId) selectEl.value = selectedId;
+}
+
+function saveMatchConfig() {
+  try {
+    localStorage.setItem(
+      MATCH_CFG_KEY,
+      JSON.stringify({
+        totalHands: appState.totalHands,
+        seatTiers: appState.seatTiers,
+      })
+    );
+  } catch (_e) {}
+}
+
+function loadSavedMatchConfig(readySet, fallbackTier) {
+  let totalHands = 16;
+  let seatTiers = { 1: fallbackTier, 2: fallbackTier, 3: fallbackTier };
+  try {
+    const raw = localStorage.getItem(MATCH_CFG_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (typeof parsed.totalHands === "number" && [0, 4, 8, 16, 32].includes(parsed.totalHands)) {
+        totalHands = parsed.totalHands;
+      }
+      if (parsed.seatTiers) {
+        for (const s of [1, 2, 3]) {
+          const v = parsed.seatTiers[s] || parsed.seatTiers[String(s)];
+          if (v && readySet.has(v)) seatTiers[s] = v;
+        }
+      }
+    }
+  } catch (_e) {}
+  appState.totalHands = totalHands;
+  appState.seatTiers = seatTiers;
+}
+
+function syncTopTierSelectDisplay() {
+  const s1 = appState.seatTiers[1];
+  const s2 = appState.seatTiers[2];
+  const s3 = appState.seatTiers[3];
+  if (s1 === s2 && s2 === s3) {
+    tierSelect.value = s1;
+  }
+}
+
+function openMatchSetupModal() {
+  for (const s of [1, 2, 3]) {
+    const sel = document.getElementById(`setup-seat-${s}`);
+    if (sel) sel.value = appState.seatTiers[s] || appState.defaultTier;
+  }
+  document.querySelectorAll("#setup-hands-group .setup-pill").forEach((btn) => {
+    btn.classList.toggle("active", Number(btn.dataset.hands) === appState.totalHands);
+  });
+  modalMatchSetup.classList.remove("view-hidden");
+}
+
 // =========================================================================
 // Initialization & Controls
 // =========================================================================
@@ -84,17 +174,23 @@ async function apiPost(url, body = {}) {
 async function init() {
   const res = await fetch("/api/status");
   const status = await res.json();
-  tierSelect.innerHTML = "";
-  for (const t of status.tiers) {
-    const opt = document.createElement("option");
-    opt.value = t.id;
-    opt.textContent = t.ready ? t.label : `${t.label}（待训完）`;
-    opt.disabled = !t.ready;
-    if (t.id === "wb_ev") opt.selected = true;
-    tierSelect.appendChild(opt);
-  }
-  if (status.neural_tiers_loaded.includes("master")) {
-    tierSelect.value = "master";
+  appState.tiersCatalog = status.tiers || [];
+  const readySet = new Set(appState.tiersCatalog.filter((t) => t.ready).map((t) => t.id));
+  const defTier = status.default_tier || (readySet.has("master_v3") ? "master_v3" : readySet.has("master") ? "master" : "wb_ev");
+  appState.defaultTier = defTier;
+
+  loadSavedMatchConfig(readySet, defTier);
+
+  populateTierSelect(tierSelect, appState.tiersCatalog, appState.seatTiers[1]);
+  populateTierSelect(document.getElementById("setup-seat-1"), appState.tiersCatalog, appState.seatTiers[1]);
+  populateTierSelect(document.getElementById("setup-seat-2"), appState.tiersCatalog, appState.seatTiers[2]);
+  populateTierSelect(document.getElementById("setup-seat-3"), appState.tiersCatalog, appState.seatTiers[3]);
+  syncTopTierSelectDisplay();
+
+  const neuralLoaded = status.neural_tiers_loaded || [];
+  if (neuralLoaded.includes("master_v3")) {
+    document.getElementById("neural-tag").textContent = "Lv.6 雀圣 v3 + 白盒解说";
+  } else if (neuralLoaded.includes("master")) {
     document.getElementById("neural-tag").textContent = "Lv.5 神经大师 + 白盒解说";
   }
 
@@ -124,9 +220,96 @@ function bindEvents() {
     soundFX.enabled = chkSound.checked;
   });
 
+  // Top bar quick unified model switch
+  tierSelect.addEventListener("change", () => {
+    const val = tierSelect.value || appState.defaultTier;
+    appState.seatTiers = { 1: val, 2: val, 3: val };
+    saveMatchConfig();
+    appState.dealer = 0;
+    startNewGame();
+  });
+
   btnNewGame.addEventListener("click", () => {
-    appState.dealer = (appState.dealer + 1) % 4;
+    appState.dealer = 0;
     setCoachDrawerOpen(false);
+    startNewGame();
+  });
+
+  if (btnMatchSetup) {
+    btnMatchSetup.addEventListener("click", () => openMatchSetupModal());
+  }
+  if (btnSeriesReport) {
+    btnSeriesReport.addEventListener("click", () => openSeriesSummaryModal());
+  }
+  const btnCoachDetail = document.getElementById("btn-coach-series-detail");
+  if (btnCoachDetail) {
+    btnCoachDetail.addEventListener("click", () => openSeriesSummaryModal());
+  }
+
+  // Match setup modal controls
+  document.getElementById("setup-hands-group").addEventListener("click", (e) => {
+    const btn = e.target.closest(".setup-pill");
+    if (!btn) return;
+    document.querySelectorAll("#setup-hands-group .setup-pill").forEach((el) => el.classList.remove("active"));
+    btn.classList.add("active");
+  });
+
+  document.querySelectorAll(".setup-preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const readySet = new Set(appState.tiersCatalog.filter((t) => t.ready).map((t) => t.id));
+      const pick = (...ids) => ids.find((id) => readySet.has(id)) || appState.defaultTier;
+      const p = btn.dataset.preset;
+      let s1, s2, s3;
+      if (p === "all_v3") {
+        s1 = s2 = s3 = pick("master_v3", "master", "wb_ev");
+      } else if (p === "all_v2") {
+        s1 = s2 = s3 = pick("master", "master_v2_90", "wb_ev");
+      } else if (p === "generations") {
+        s1 = pick("master_v3", "master");
+        s2 = pick("master", "master_v2_90");
+        s3 = pick("sprint_v1", "rl_v1", "expert");
+      } else if (p === "ladder") {
+        s1 = pick("expert", "wb_aggressive");
+        s2 = pick("medium", "wb_ev");
+        s3 = pick("normal", "rookie", "wb_rookie");
+      } else {
+        s1 = s2 = s3 = "wb_ev";
+      }
+      document.getElementById("setup-seat-1").value = s1;
+      document.getElementById("setup-seat-2").value = s2;
+      document.getElementById("setup-seat-3").value = s3;
+    });
+  });
+
+  document.getElementById("btn-setup-cancel").addEventListener("click", () => {
+    modalMatchSetup.classList.add("view-hidden");
+  });
+  document.getElementById("btn-setup-start").addEventListener("click", () => {
+    const activeHandsBtn = document.querySelector("#setup-hands-group .setup-pill.active");
+    appState.totalHands = activeHandsBtn ? Number(activeHandsBtn.dataset.hands) : 16;
+    appState.seatTiers = {
+      1: document.getElementById("setup-seat-1").value || appState.defaultTier,
+      2: document.getElementById("setup-seat-2").value || appState.defaultTier,
+      3: document.getElementById("setup-seat-3").value || appState.defaultTier,
+    };
+    saveMatchConfig();
+    syncTopTierSelectDisplay();
+    modalMatchSetup.classList.add("view-hidden");
+    appState.dealer = 0;
+    startNewGame();
+  });
+
+  // Series summary modal controls
+  document.getElementById("btn-series-close").addEventListener("click", () => {
+    modalSeriesSummary.classList.add("view-hidden");
+  });
+  document.getElementById("btn-series-reconfig").addEventListener("click", () => {
+    modalSeriesSummary.classList.add("view-hidden");
+    openMatchSetupModal();
+  });
+  document.getElementById("btn-series-restart").addEventListener("click", () => {
+    modalSeriesSummary.classList.add("view-hidden");
+    appState.dealer = 0;
     startNewGame();
   });
 
@@ -204,10 +387,18 @@ function bindEvents() {
   document.getElementById("btn-close-review").addEventListener("click", () => {
     modalReview.classList.add("view-hidden");
   });
+  document.getElementById("btn-review-series").addEventListener("click", () => {
+    modalReview.classList.add("view-hidden");
+    openSeriesSummaryModal();
+  });
   document.getElementById("btn-review-next").addEventListener("click", () => {
     modalReview.classList.add("view-hidden");
-    appState.dealer = (appState.dealer + 1) % 4;
-    startNewGame();
+    const ser = appState.gameState?.series;
+    if (ser && ser.series_finished) {
+      openSeriesSummaryModal();
+    } else {
+      startNextHand();
+    }
   });
 
   // Drill Studio
@@ -583,8 +774,15 @@ async function startNewGame() {
   try {
     modalReview.classList.add("view-hidden");
     modalBlunder.classList.add("view-hidden");
+    modalSeriesSummary.classList.add("view-hidden");
     const state = await apiPost("/api/game/new", {
-      opponent_tier: tierSelect.value || "wb_ev",
+      opponent_tier: appState.seatTiers[1] || tierSelect.value || appState.defaultTier,
+      seat_tiers: {
+        "1": appState.seatTiers[1] || appState.defaultTier,
+        "2": appState.seatTiers[2] || appState.defaultTier,
+        "3": appState.seatTiers[3] || appState.defaultTier,
+      },
+      total_hands: appState.totalHands,
       intercept_blunder: chkIntercept.checked,
       show_hint: chkHint.checked,
       dealer: appState.dealer,
@@ -593,7 +791,8 @@ async function startNewGame() {
     appState.gameState = state;
     const frames = state.timeline_frames || [];
     if (frames.length > 0) {
-      renderGame(state, { hideHumanControls: true });
+      renderSeriesHUD(state);
+      renderCoachLastEvalOnly(state, { clearFeed: true });
       appState.busy = false;
       await playTimelineFrames(frames, state);
       return;
@@ -602,6 +801,39 @@ async function startNewGame() {
     if (state.done) openReviewModal(state.win_summary);
   } catch (err) {
     console.error("startNewGame failed:", err);
+  } finally {
+    appState.busy = false;
+  }
+}
+
+async function startNextHand() {
+  if (appState.busy || !appState.sessionId) return;
+  appState.busy = true;
+  appState.playbackToken++;
+  appState.playingTimeline = false;
+  appState.latestDiscardSeat = -1;
+  clearHandSelection();
+  try {
+    modalReview.classList.add("view-hidden");
+    modalBlunder.classList.add("view-hidden");
+    modalSeriesSummary.classList.add("view-hidden");
+    const state = await apiPost("/api/game/next_hand", {
+      session_id: appState.sessionId,
+      show_hint: chkHint.checked,
+    });
+    appState.gameState = state;
+    const frames = state.timeline_frames || [];
+    if (frames.length > 0) {
+      renderSeriesHUD(state);
+      renderCoachLastEvalOnly(state, { clearFeed: true });
+      appState.busy = false;
+      await playTimelineFrames(frames, state);
+      return;
+    }
+    renderGame(state);
+    if (state.done) openReviewModal(state.win_summary);
+  } catch (err) {
+    console.error("startNextHand failed:", err);
   } finally {
     appState.busy = false;
   }
@@ -629,9 +861,9 @@ async function sendPlayerAction(action, force = false) {
     const frames = nextState.timeline_frames || [];
     appState.gameState = nextState;
 
-    renderCoachPanel(nextState);
-
     if (frames.length > 0) {
+      // Only show the grade of the discard the user JUST made; never spoil next draw's shanten/recs/logs!
+      renderCoachLastEvalOnly(nextState);
       appState.busy = false;
       await playTimelineFrames(frames, nextState);
       return;
@@ -862,9 +1094,11 @@ function renderSeatBadge(p) {
   if (el) el.classList.toggle("active-seat", p.is_active);
   const wedge = document.getElementById(`wind-${p.seat}`);
   if (wedge) wedge.classList.toggle("active-wind", p.is_active);
-  const scoreClass = p.round_score < 0 ? "seat-score neg" : "seat-score";
-  const scoreSign = p.round_score > 0 ? `+${p.round_score}` : `${p.round_score}`;
+  const scoreVal = p.total_score !== undefined ? p.total_score : p.round_score;
+  const scoreClass = scoreVal < 0 ? "seat-score neg" : "seat-score";
+  const scoreSign = scoreVal > 0 ? `+${scoreVal}` : `${scoreVal}`;
   const tags = [];
+  if (p.ai_label) tags.push(`<span class="badge-tag tag-model">${p.ai_label}</span>`);
   if (p.is_dealer) tags.push(`<span class="badge-tag tag-dealer">庄</span>`);
   if (p.is_kong_locked) tags.push(`<span class="badge-tag tag-kong-lock">杠锁</span>`);
   for (const qh of p.qishou_hits) {
@@ -872,7 +1106,7 @@ function renderSeatBadge(p) {
   }
   const shortName = p.seat === 1 || p.seat === 3 ? SEAT_SHORT[p.seat] : p.name;
   if (el) {
-    el.innerHTML = `<span>${shortName}</span>${tags.join("")}<span class="${scoreClass}">${scoreSign}</span>`;
+    el.innerHTML = `<span>${shortName}</span>${tags.join("")}<span class="${scoreClass}" title="本轮累计总分">${scoreSign}</span>`;
   }
 }
 
@@ -1077,12 +1311,28 @@ function renderHumanHandAndActions(st, hideControls = false) {
   }
 
   if (st.done) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn btn-gold";
-    btn.textContent = "查看本局全盘复盘报告";
-    btn.addEventListener("click", () => openReviewModal(st.win_summary));
-    actionBar.appendChild(btn);
+    const ser = st.series;
+    const revBtn = document.createElement("button");
+    revBtn.type = "button";
+    revBtn.className = "btn btn-ghost";
+    revBtn.textContent = "本局复盘";
+    revBtn.addEventListener("click", () => openReviewModal(st.win_summary));
+    actionBar.appendChild(revBtn);
+
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "btn btn-gold";
+    if (ser && ser.series_finished) {
+      nextBtn.textContent = "查看本轮终局战绩";
+      nextBtn.addEventListener("click", () => openSeriesSummaryModal());
+    } else {
+      const nextIdx = ser ? ser.hand_index + 1 : 2;
+      nextBtn.textContent = ser && ser.total_hands > 0
+        ? `下一局（第 ${nextIdx}/${ser.total_hands} 局）`
+        : `下一局（第 ${nextIdx} 局）`;
+      nextBtn.addEventListener("click", () => startNextHand());
+    }
+    actionBar.appendChild(nextBtn);
   }
 }
 
@@ -1094,7 +1344,96 @@ function highlightChiInHand() {
   });
 }
 
+function renderSeriesHUD(st) {
+  const ser = st?.series;
+  if (!ser) return;
+
+  const progressText = ser.total_hands > 0
+    ? `第 ${ser.hand_index}/${ser.total_hands} 局`
+    : `第 ${ser.hand_index} 局 · 自由模式`;
+
+  if (btnSeriesReport) {
+    const hs = ser.human_stats || {};
+    const scoreStr = hs.total_score >= 0 ? `+${hs.total_score}` : `${hs.total_score}`;
+    btnSeriesReport.textContent = ser.hands_completed > 0
+      ? `${progressText} · ${scoreStr}分`
+      : `${progressText} · 战绩`;
+  }
+
+  const titleEl = document.getElementById("coach-series-title");
+  if (titleEl) {
+    titleEl.textContent = ser.series_finished
+      ? `本轮已完赛 · 共 ${ser.hands_completed} 局`
+      : `本轮赛况 · ${progressText}`;
+  }
+
+  const kpisEl = document.getElementById("coach-series-kpis");
+  if (kpisEl) {
+    const hs = ser.human_stats || {};
+    const sc = hs.total_score ?? 0;
+    const scClass = sc > 0 ? "val-pos" : sc < 0 ? "val-neg" : "";
+    const scText = sc > 0 ? `+${sc}` : `${sc}`;
+    kpisEl.innerHTML = `
+      <div class="series-mini-box">
+        <div class="series-mini-val ${scClass}">${scText}</div>
+        <div class="series-mini-lbl">累计得分</div>
+      </div>
+      <div class="series-mini-box">
+        <div class="series-mini-val">${hs.win_rate ?? 0}%</div>
+        <div class="series-mini-lbl">胡牌率 (${hs.wins ?? 0}胜)</div>
+      </div>
+      <div class="series-mini-box">
+        <div class="series-mini-val ${(hs.deal_ins ?? 0) > 0 ? "val-neg" : ""}">${hs.deal_in_rate ?? 0}%</div>
+        <div class="series-mini-lbl">放铳率 (${hs.deal_ins ?? 0}次)</div>
+      </div>
+      <div class="series-mini-box">
+        <div class="series-mini-val">${hs.accuracy_rate ?? 100}%</div>
+        <div class="series-mini-lbl">好手率 · 恶手${hs.red_count ?? 0}</div>
+      </div>
+    `;
+  }
+}
+
+function renderCoachLastEvalOnly(st, opts = {}) {
+  const ev = st?.last_eval;
+  const badge = document.getElementById("last-grade-badge");
+  const expEl = document.getElementById("coach-explanation");
+  const tipEl = document.getElementById("coach-tip");
+  if (ev) {
+    badge.className = `grade-badge grade-${ev.grade}`;
+    badge.textContent = `${ev.grade_cn}（EV差 -${ev.ev_loss.toFixed(2)}）`;
+    expEl.textContent = ev.explanation;
+    tipEl.textContent = ev.coaching_tip;
+    if (coachToggleDot) {
+      coachToggleDot.className = `coach-dot coach-dot--${ev.grade}`;
+    }
+  } else {
+    badge.className = "grade-badge grade-green";
+    badge.textContent = "等待出牌";
+    expEl.textContent = "点一下手牌即可选中并高亮全场已打出的相同牌，再点一次打出；电脑和手机/iPad 触屏均可顺滑操作。";
+    tipEl.textContent = "提示：牌面右上「将」字标注 2/5/8 将牌；开启「提示」可查看绿框推荐牌与放铳风险条。";
+    if (coachToggleDot) {
+      coachToggleDot.className = "coach-dot coach-dot--green";
+    }
+  }
+
+  // Mask future-hand recommendations during AI playback so the Coach never predicts your next draw!
+  const recList = document.getElementById("rec-list");
+  if (recList) {
+    recList.innerHTML = `<div class="rec-meta">等待其他三家行牌，轮到你摸牌后更新推荐...</div>`;
+  }
+
+  if (opts.clearFeed) {
+    const feed = document.getElementById("event-feed");
+    if (feed) {
+      feed.innerHTML = `<div class="event-item" data-placeholder="1">发牌完成，正在进行开局行牌...</div>`;
+    }
+  }
+}
+
 function renderCoachPanel(st) {
+  renderSeriesHUD(st);
+
   const sh = st.telemetry?.shanten;
   const grid = document.getElementById("shanten-grid");
   grid.innerHTML = "";
@@ -1183,7 +1522,7 @@ function renderRecommendationList(container, recs) {
 }
 
 // =========================================================================
-// Modals: Blunder Intercept & Full Hand Review
+// Modals: Blunder Intercept, Single-Hand Review & Full Series Summary
 // =========================================================================
 
 function openBlunderModal(ev) {
@@ -1195,6 +1534,13 @@ function openBlunderModal(ev) {
 
 function openReviewModal(summary) {
   if (!summary) return;
+  const ser = appState.gameState?.series;
+  const titleEl = document.getElementById("review-title");
+  if (titleEl && ser) {
+    const tag = ser.total_hands > 0 ? `第 ${ser.hand_index}/${ser.total_hands} 局` : `第 ${ser.hand_index} 局`;
+    titleEl.textContent = `${tag} · 结算与 AI 全盘复盘`;
+  }
+
   const banner = document.getElementById("review-win-banner");
   if (summary.winners.length === 0) {
     banner.textContent = "本局荒庄（流局）。";
@@ -1219,13 +1565,33 @@ function openReviewModal(summary) {
     niaoEl.classList.add("view-hidden");
   }
 
+  // Live 4-seat cumulative standings strip inside review modal
+  const stripEl = document.getElementById("review-series-strip");
+  if (stripEl) {
+    stripEl.innerHTML = "";
+    if (ser && Array.isArray(ser.rankings)) {
+      ser.rankings.forEach((r, idx) => {
+        const chip = document.createElement("div");
+        chip.className = `standing-chip${r.seat === 0 ? " standing-chip--human" : ""}`;
+        const sc = r.total_score > 0 ? `+${r.total_score}` : `${r.total_score}`;
+        chip.innerHTML = `
+          <span class="standing-rank">#${idx + 1}</span>
+          <span class="standing-name">${r.name}</span>
+          <span class="standing-tag">${r.ai_label}</span>
+          <span class="standing-score ${r.total_score > 0 ? "val-pos" : r.total_score < 0 ? "val-neg" : ""}">${sc}</span>
+        `;
+        stripEl.appendChild(chip);
+      });
+    }
+  }
+
   const rev = summary.review;
   const kpis = document.getElementById("review-kpis");
   kpis.innerHTML = `
-    <div class="kpi-box"><div class="kpi-num">${rev.rating_score}</div><div class="kpi-lbl">综合评分</div></div>
+    <div class="kpi-box"><div class="kpi-num">${rev.rating_score}</div><div class="kpi-lbl">本局综合评分</div></div>
     <div class="kpi-box"><div class="kpi-num">${rev.agreement_rate}%</div><div class="kpi-lbl">AI 好手一致率</div></div>
     <div class="kpi-box"><div class="kpi-num" style="color:var(--red-accent)">${rev.red_count}</div><div class="kpi-lbl">红灯恶手</div></div>
-    <div class="kpi-box"><div class="kpi-num">-${rev.total_ev_loss.toFixed(1)}</div><div class="kpi-lbl">累计 EV 损失</div></div>
+    <div class="kpi-box"><div class="kpi-num">-${rev.total_ev_loss.toFixed(1)}</div><div class="kpi-lbl">本局 EV 损失</div></div>
   `;
 
   document.getElementById("review-weakness").textContent = rev.weakness_summary;
@@ -1251,7 +1617,141 @@ function openReviewModal(summary) {
     }
   }
 
+  const nextBtn = document.getElementById("btn-review-next");
+  if (nextBtn && ser) {
+    if (ser.series_finished) {
+      nextBtn.textContent = "查看本轮终局战绩报告";
+    } else if (ser.total_hands > 0) {
+      nextBtn.textContent = `下一局（第 ${ser.hand_index + 1}/${ser.total_hands} 局）`;
+    } else {
+      nextBtn.textContent = `下一局（第 ${ser.hand_index + 1} 局）`;
+    }
+  }
+
   modalReview.classList.remove("view-hidden");
+}
+
+function openSeriesSummaryModal() {
+  const ser = appState.gameState?.series;
+  if (!ser) return;
+
+  const hs = ser.human_stats || {};
+  const titleEl = document.getElementById("series-summary-title");
+  if (titleEl) {
+    if (ser.series_finished) {
+      titleEl.textContent = `本轮训练完赛报告（共 ${ser.hands_completed} 局）`;
+    } else if (ser.total_hands > 0) {
+      titleEl.textContent = `本轮实时战绩（已完成 ${ser.hands_completed} / ${ser.total_hands} 局）`;
+    } else {
+      titleEl.textContent = `自由模式实时战绩（已完成 ${ser.hands_completed} 局）`;
+    }
+  }
+
+  const bannerEl = document.getElementById("series-summary-banner");
+  if (bannerEl) {
+    const rankIdx = (ser.rankings || []).findIndex((r) => r.seat === 0) + 1;
+    const sc = hs.total_score ?? 0;
+    const scStr = sc > 0 ? `+${sc}` : `${sc}`;
+    if (ser.hands_completed === 0) {
+      bannerEl.textContent = "本轮尚未完结任何一局，打完第一局后将自动累计四家积分、胡牌率、放铳率与全轮恶手复盘。";
+    } else {
+      bannerEl.textContent =
+        `当前排名：第 ${rankIdx} 名 | 综合评级：【${hs.grade}】 | 累计净分 ${scStr} 分（场均 ${hs.avg_score >= 0 ? "+" : ""}${hs.avg_score}） | 自摸 ${hs.zimo_count} 次 · 大胡 ${hs.dahu_count} 次`;
+    }
+  }
+
+  // 4-seat rankings table
+  const rankEl = document.getElementById("series-rankings");
+  if (rankEl) {
+    const rowsHtml = (ser.rankings || [])
+      .map((r, idx) => {
+        const scClass = r.total_score > 0 ? "val-pos" : r.total_score < 0 ? "val-neg" : "";
+        const scText = r.total_score > 0 ? `+${r.total_score}` : `${r.total_score}`;
+        return `
+          <tr class="${r.seat === 0 ? "rank-row--human" : ""}">
+            <td class="rank-num">#${idx + 1}</td>
+            <td><strong>${r.name}</strong> <span class="badge-tag tag-model">${r.ai_label}</span></td>
+            <td class="rank-score ${scClass}">${scText}</td>
+            <td>${r.win_rate}% <span class="rank-sub">(${r.wins}局)</span></td>
+            <td>${r.deal_in_rate}% <span class="rank-sub">(${r.deal_ins}次)</span></td>
+          </tr>
+        `;
+      })
+      .join("");
+    rankEl.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>名次</th>
+            <th>座位与 AI 模型</th>
+            <th>累计净分</th>
+            <th>胡牌率</th>
+            <th>放铳率</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+  }
+
+  // Human KPIs
+  const kpisEl = document.getElementById("series-kpis");
+  if (kpisEl) {
+    kpisEl.innerHTML = `
+      <div class="kpi-box"><div class="kpi-num">${hs.grade ?? "—"}</div><div class="kpi-lbl">本轮评级</div></div>
+      <div class="kpi-box"><div class="kpi-num">${hs.win_rate ?? 0}%</div><div class="kpi-lbl">个人胡牌率</div></div>
+      <div class="kpi-box"><div class="kpi-num" style="color:var(--red-accent)">${hs.deal_in_rate ?? 0}%</div><div class="kpi-lbl">个人放铳率</div></div>
+      <div class="kpi-box"><div class="kpi-num">${hs.accuracy_rate ?? 100}%</div><div class="kpi-lbl">AI 好手一致率（EV均损 -${(hs.avg_ev_loss ?? 0).toFixed(2)}）</div></div>
+    `;
+  }
+
+  // Per-hand score ledger chips
+  const ledgerEl = document.getElementById("series-ledger");
+  if (ledgerEl) {
+    ledgerEl.innerHTML = "";
+    const hist = ser.hand_history || [];
+    if (hist.length === 0) {
+      ledgerEl.innerHTML = `<div class="rec-meta">暂无已完结局记录</div>`;
+    } else {
+      for (const h of hist) {
+        const chip = document.createElement("div");
+        const sc = h.human_score;
+        const cls = sc > 0 ? "ledger-chip--pos" : sc < 0 ? "ledger-chip--neg" : "";
+        const tag = h.human_won ? "胡" : h.human_deal_in ? "铳" : "平";
+        chip.className = `ledger-chip ${cls}`;
+        chip.title = `第 ${h.hand_index} 局：四家净分 [${(h.round_scores || []).join(", ")}]，恶手 ${h.red_count} 次`;
+        chip.innerHTML = `<span class="ledger-idx">第${h.hand_index}局·${tag}</span><strong>${sc > 0 ? "+" : ""}${sc}</strong>`;
+        ledgerEl.appendChild(chip);
+      }
+    }
+  }
+
+  // Top worst blunders across the entire series
+  const blEl = document.getElementById("series-blunders");
+  if (blEl) {
+    blEl.innerHTML = "";
+    const blunders = ser.worst_blunders || [];
+    if (blunders.length === 0) {
+      blEl.innerHTML = `<div class="rec-row top-1"><span>本轮目前尚无红/黄灯明显失误，继续保持！</span></div>`;
+    } else {
+      for (const b of blunders) {
+        const row = document.createElement("div");
+        row.className = "rec-row";
+        row.style.flexDirection = "column";
+        row.style.alignItems = "flex-start";
+        row.innerHTML = `
+          <div style="display:flex;justify-content:space-between;width:100%;gap:8px;flex-wrap:wrap;">
+            <strong>第 ${b.hand_index} 局 · 第 ${b.turn_index} 步（余牌 ${b.wall_remaining}）：你打【${b.chosen_label}】→ 推荐【${b.best_label}】</strong>
+            <span class="grade-badge grade-${b.grade}">${b.grade_cn} -${Number(b.ev_loss).toFixed(2)}</span>
+          </div>
+          <div class="rec-meta" style="color:var(--hud-text);margin-top:4px;">${b.explanation}</div>
+        `;
+        blEl.appendChild(row);
+      }
+    }
+  }
+
+  modalSeriesSummary.classList.remove("view-hidden");
 }
 
 // =========================================================================

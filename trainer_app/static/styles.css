@@ -2574,6 +2574,301 @@ body {
 }
 
 /* ==========================================================================
+   Multi-Hand Series HUD, Per-Seat Model Badges & Match Setup / Summary Modals
+   ========================================================================== */
+
+.top-controls .tier-select {
+  max-width: 168px;
+  text-overflow: ellipsis;
+}
+
+.btn-series-pill {
+  background: rgba(242, 207, 126, 0.14);
+  border: 1px solid rgba(242, 207, 126, 0.45);
+  color: var(--gold-bright);
+  font-weight: 700;
+}
+
+.btn-series-pill:hover {
+  background: rgba(242, 207, 126, 0.24);
+  border-color: var(--gold-bright);
+}
+
+.tag-model {
+  background: rgba(30, 118, 92, 0.42);
+  border: 1px solid rgba(110, 231, 183, 0.38);
+  color: #a7f3d0;
+  font-weight: 700;
+  font-size: 0.68rem;
+  padding: 1px 6px;
+}
+
+.val-pos {
+  color: #34d399 !important;
+}
+
+.val-neg {
+  color: #f87171 !important;
+}
+
+.coach-section--series {
+  background: linear-gradient(180deg, rgba(22, 54, 42, 0.72) 0%, rgba(12, 30, 24, 0.85) 100%);
+  border: 1px solid rgba(242, 207, 126, 0.28);
+  border-radius: 10px;
+  padding: 9px 10px;
+}
+
+.link-mini-btn {
+  background: transparent;
+  border: 1px solid rgba(242, 207, 126, 0.35);
+  border-radius: 999px;
+  color: var(--gold-bright);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.link-mini-btn:hover {
+  background: rgba(242, 207, 126, 0.16);
+  border-color: var(--gold-bright);
+}
+
+.series-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.series-mini-box {
+  background: rgba(7, 19, 15, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.series-mini-val {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #f6efe0;
+  line-height: 1.2;
+}
+
+.series-mini-lbl {
+  font-size: 0.68rem;
+  color: var(--hud-muted);
+  margin-top: 2px;
+}
+
+.series-standings-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+.standing-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(9, 25, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 0.8rem;
+}
+
+.standing-chip--human {
+  border-color: rgba(242, 207, 126, 0.55);
+  background: rgba(34, 62, 46, 0.65);
+}
+
+.standing-rank {
+  font-weight: 900;
+  color: var(--gold-bright);
+  min-width: 22px;
+}
+
+.standing-name {
+  font-weight: 700;
+  color: #f4efe4;
+}
+
+.standing-tag {
+  font-size: 0.7rem;
+  color: #9de8cc;
+  background: rgba(30, 118, 92, 0.35);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.standing-score {
+  margin-left: auto;
+  font-weight: 800;
+  color: #f4efe4;
+}
+
+/* Match Setup Modal */
+.setup-block {
+  margin-bottom: 14px;
+}
+
+.setup-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  margin-bottom: 7px;
+  letter-spacing: 0.02em;
+}
+
+.setup-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.setup-pill,
+.setup-preset-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(11, 29, 23, 0.78);
+  color: #e4ece7;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.setup-pill:hover,
+.setup-preset-btn:hover {
+  border-color: rgba(242, 207, 126, 0.6);
+  color: #fff6dc;
+}
+
+.setup-pill.active {
+  background: linear-gradient(180deg, #f3cd74 0%, #c08a24 100%);
+  border-color: #f8de9a;
+  color: #1f1103;
+  font-weight: 800;
+}
+
+.setup-seats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.setup-seat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(8, 22, 17, 0.72);
+  border: 1px solid rgba(242, 207, 126, 0.24);
+}
+
+.setup-seat-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #fff3d2;
+}
+
+.setup-seat-select {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Series Summary Rankings Table & Ledger Chips */
+.series-rankings-table {
+  margin-bottom: 12px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(7, 19, 15, 0.68);
+}
+
+.series-rankings-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.series-rankings-table th,
+.series-rankings-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.series-rankings-table th {
+  background: rgba(16, 42, 33, 0.9);
+  color: var(--gold-bright);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.series-rankings-table tr:last-child td {
+  border-bottom: none;
+}
+
+.rank-row--human {
+  background: rgba(34, 72, 54, 0.42);
+}
+
+.rank-num {
+  font-weight: 900;
+  color: var(--gold-bright);
+}
+
+.rank-score {
+  font-weight: 900;
+}
+
+.rank-sub {
+  font-size: 0.74rem;
+  color: var(--hud-muted);
+}
+
+.series-ledger-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.ledger-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: rgba(12, 30, 24, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.76rem;
+  color: #e6efe9;
+}
+
+.ledger-chip--pos {
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+
+.ledger-chip--neg {
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+}
+
+.ledger-idx {
+  font-size: 0.7rem;
+  opacity: 0.85;
+}
+
+/* ==========================================================================
    iPad Landscape (901px - 1200px): Compact Side-by-Side 3D Table + Coach
    ========================================================================== */
 
@@ -2865,5 +3160,10 @@ body {
 
   .review-kpis {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .setup-seats-grid,
+  .series-standings-strip {
+    grid-template-columns: 1fr;
   }
 }

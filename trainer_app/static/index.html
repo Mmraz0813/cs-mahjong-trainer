@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261206i" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261208a" />
 </head>
 <body>
   <header class="top-bar">
@@ -27,7 +27,9 @@
     </nav>
 
     <div class="top-controls" id="sparring-controls">
-      <select id="tier-select" class="tier-select" title="选择对手 AI 等级"></select>
+      <select id="tier-select" class="tier-select" title="快速统一三家 AI 模型（或点右侧「三家选模型」分别指定）"></select>
+      <button id="btn-match-setup" class="btn btn-ghost" type="button" title="分别配置下家/对家/上家不同 AI 模型及本轮局数">三家选模型 / 赛制</button>
+      <button id="btn-series-report" class="btn btn-series-pill" type="button" title="查看本轮累计得分、胜率与全轮复盘">第 1/16 局 · 战绩</button>
       <select id="speed-select" class="tier-select" title="调节 AI 出牌节奏">
         <option value="0.7">慢速观摩</option>
         <option value="1" selected>真人节奏</option>
@@ -46,7 +48,7 @@
         提示
       </label>
       <button id="btn-undo" class="btn btn-ghost" type="button" disabled>悔棋</button>
-      <button id="btn-new-game" class="btn btn-gold" type="button">开新局</button>
+      <button id="btn-new-game" class="btn btn-gold" type="button">开新轮</button>
       <button id="btn-toggle-coach" class="btn btn-primary coach-drawer-toggle" type="button" aria-label="打开 AI 教练面板">
         <span id="coach-toggle-dot" class="coach-dot coach-dot--green"></span>
         AI教练
@@ -177,6 +179,14 @@
         <button id="btn-close-coach" class="btn btn-ghost" type="button">收起</button>
       </div>
 
+      <div class="coach-section coach-section--series">
+        <h2 class="section-title">
+          <span id="coach-series-title">本轮赛况 · 第 1 / 16 局</span>
+          <button id="btn-coach-series-detail" class="link-mini-btn" type="button">全轮复盘 ↗</button>
+        </h2>
+        <div id="coach-series-kpis" class="series-mini-grid"></div>
+      </div>
+
       <div class="coach-section">
         <h2 class="section-title">
           五路并行向听数
@@ -202,7 +212,7 @@
         <div id="rec-list" class="rec-list"></div>
       </div>
 
-      <div class="coach-section" style="flex:1;min-height:125px;">
+      <div class="coach-section" style="flex:1;min-height:110px;">
         <h2 class="section-title">
           牌桌动态播报
           <span class="section-hint">含起手胡/摇骰/开杠</span>
@@ -275,22 +285,96 @@
     </div>
   </div>
 
-  <!-- ==================== 局末结算与全盘复盘弹窗 ==================== -->
+  <!-- ==================== 局末结算与单局复盘弹窗 ==================== -->
   <div id="modal-review" class="modal-backdrop view-hidden" role="dialog" aria-modal="true">
     <div class="modal-card modal-card--wide">
       <h3 id="review-title" class="modal-title">本局结算与 AI 全盘复盘</h3>
       <div id="review-win-banner" class="coach-text" style="font-weight:600;"></div>
       <div id="review-niao" class="niao-strip view-hidden"></div>
+      <div id="review-series-strip" class="series-standings-strip"></div>
       <div id="review-kpis" class="review-kpis"></div>
       <div id="review-weakness" class="coach-tip" style="margin-bottom:12px;"></div>
       <div id="review-blunders" class="rec-list"></div>
       <div class="modal-actions">
         <button id="btn-close-review" class="btn btn-ghost" type="button">查看牌面</button>
-        <button id="btn-review-next" class="btn btn-gold" type="button">再来一局</button>
+        <button id="btn-review-series" class="btn btn-ghost" type="button">本轮战绩</button>
+        <button id="btn-review-next" class="btn btn-gold" type="button">下一局</button>
       </div>
     </div>
   </div>
 
-  <script type="module" src="/static/app.js?v=20261206i"></script>
+  <!-- ==================== 开赛配置弹窗（三家独立选模型 + 一圈局数） ==================== -->
+  <div id="modal-match-setup" class="modal-backdrop view-hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card--wide">
+      <h3 class="modal-title">开赛配置 · 三家 AI 模型 PK 与赛制场数</h3>
+      <p class="coach-text" style="margin-bottom:12px;">可为下家（东）、对家（北）、上家（西）分别指定任意历史镜像或最新神经模型同桌模拟，并按一圈（16局）或两圈（32局）统计累计得分、胜率与失误复盘。</p>
+
+      <div class="setup-block">
+        <div class="setup-label">1. 选择本轮训练场数（赛制）</div>
+        <div id="setup-hands-group" class="setup-pill-group">
+          <button type="button" class="setup-pill" data-hands="4">4 局（快速热身）</button>
+          <button type="button" class="setup-pill" data-hands="8">8 局（半圈）</button>
+          <button type="button" class="setup-pill active" data-hands="16">16 局（标准一圈）</button>
+          <button type="button" class="setup-pill" data-hands="32">32 局（两圈长赛）</button>
+          <button type="button" class="setup-pill" data-hands="0">自由无限局</button>
+        </div>
+      </div>
+
+      <div class="setup-block">
+        <div class="setup-label">2. 快捷对手组合预设</div>
+        <div class="setup-pill-group">
+          <button type="button" class="setup-preset-btn" data-preset="all_v3">全桌最新 · 雀圣 v3</button>
+          <button type="button" class="setup-preset-btn" data-preset="all_v2">全桌强攻 · 大师 v2</button>
+          <button type="button" class="setup-preset-btn" data-preset="generations">三代同堂 · v3 vs v2 vs v1</button>
+          <button type="button" class="setup-preset-btn" data-preset="ladder">梯度实战 · 高手 + 中等 + 普通</button>
+          <button type="button" class="setup-preset-btn" data-preset="whitebox">全桌白盒 EV 熟手</button>
+        </div>
+      </div>
+
+      <div class="setup-block">
+        <div class="setup-label">3. 分别指定三家 AI 模型</div>
+        <div class="setup-seats-grid">
+          <div class="setup-seat-card">
+            <span class="setup-seat-title">下家（东）</span>
+            <select id="setup-seat-1" class="tier-select setup-seat-select"></select>
+          </div>
+          <div class="setup-seat-card">
+            <span class="setup-seat-title">对家（北）</span>
+            <select id="setup-seat-2" class="tier-select setup-seat-select"></select>
+          </div>
+          <div class="setup-seat-card">
+            <span class="setup-seat-title">上家（西）</span>
+            <select id="setup-seat-3" class="tier-select setup-seat-select"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-setup-cancel" class="btn btn-ghost" type="button">取消</button>
+        <button id="btn-setup-start" class="btn btn-gold" type="button">确认并开启新一轮</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 一轮训练终局战绩与全轮复盘报告弹窗 ==================== -->
+  <div id="modal-series-summary" class="modal-backdrop view-hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card--wide">
+      <h3 id="series-summary-title" class="modal-title">本轮训练战绩与全盘复盘报告</h3>
+      <div id="series-summary-banner" class="coach-text" style="font-weight:600;margin-bottom:10px;"></div>
+      <div id="series-rankings" class="series-rankings-table"></div>
+      <div id="series-kpis" class="review-kpis"></div>
+      <div class="setup-label" style="margin-top:10px;">逐局得分走势</div>
+      <div id="series-ledger" class="series-ledger-strip"></div>
+      <div class="setup-label" style="margin-top:12px;">全轮重点失误复盘（按 EV 损耗排序）</div>
+      <div id="series-blunders" class="rec-list"></div>
+      <div class="modal-actions">
+        <button id="btn-series-close" class="btn btn-ghost" type="button">返回牌桌</button>
+        <button id="btn-series-reconfig" class="btn btn-ghost" type="button">更换对手 / 赛制</button>
+        <button id="btn-series-restart" class="btn btn-gold" type="button">同配置再来一轮</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/app.js?v=20261208b"></script>
 </body>
 </html>

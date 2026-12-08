@@ -10,6 +10,10 @@ __pycache__/
 !checkpoints/sl/tier3_medium.pt
 !checkpoints/rl/tier4_expert.pt
 !checkpoints/master/tier5_master.pt
+!checkpoints/master_v3/tier5_master.pt
+!checkpoints/archive/rl_v1_master.pt
+!checkpoints/archive/sprint_v1_best.pt
+!checkpoints/archive/master_v2_iter90.pt
 *.onnx
 *.npz
 .DS_Store
