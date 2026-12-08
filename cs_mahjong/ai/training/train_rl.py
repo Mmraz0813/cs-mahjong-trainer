@@ -185,7 +185,7 @@ def evaluate_vs_whitebox(
             rl_wins += 1
         elif env.winners:
             ev_wins += 1
-            if getattr(env, "last_discard_seat", -1) == 0 and getattr(env, "round_scores", [0])[0] < 0:
+            if env.loser is not None and int(env.loser) == 0:
                 rl_deal_ins += 1
 
     return {
@@ -460,9 +460,9 @@ def train_rl(
             for k in range(wave_size):
                 e = envs[k]
                 deal_in_seat = -1
-                if e.winners and getattr(e, "last_discard_seat", -1) >= 0:
-                    lds = int(e.last_discard_seat)
-                    if lds not in e.winners and e.round_scores[lds] < 0:
+                if e.winners and e.loser is not None and int(e.loser) >= 0:
+                    lds = int(e.loser)
+                    if lds not in e.winners:
                         deal_in_seat = lds
 
                 for s in range(4):
